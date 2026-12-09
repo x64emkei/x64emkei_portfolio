@@ -31,6 +31,12 @@ class Router
 
     public function dispatch(): void
     {
+        // Generate CSP nonce per-request for inline script/style hardening
+        if (!defined('X64EMKEI_NONCE')) {
+            define('X64EMKEI_NONCE', 'nc_' . substr(bin2hex(random_bytes(16)), 0, 32));
+        }
+        $_SERVER['X64EMKEI_NONCE'] = X64EMKEI_NONCE;
+
         SecurityHeadersMiddleware::handle();
 
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -41,7 +47,7 @@ class Router
             $uri = '/' . trim((string)$_GET['route'], '/');
         } else {
             $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-            $baseDir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+            $baseDir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/');
             if ($baseDir !== '' && str_starts_with($requestUri, $baseDir)) {
                 $uri = substr($requestUri, strlen($baseDir));
             } else {
@@ -102,7 +108,7 @@ class Router
         http_response_code(404);
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>404 // ROUTE NOT FOUND</title>';
         echo '<style>body{background:#0a0c10;color:#ff5252;font-family:"JetBrains Mono",monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}';
-        echo '.hud{border:1px solid #ff5252;padding:40px;background:rgba(255,82,82,0.05);max-width:500px;text-align:center;}a{color:#ff5252;}</style></head>';
+        echo '.hud{border:1px solid #ff5252;padding:40px;background:rgba(255,82,82,0.05);max-width:500px;text-align:center;}a{color:#ff5252;}</style>';
         echo '<body><div class="hud"><h2>[404 // NODE NOT FOUND]</h2><p>The requested route does not exist in the active telemetry matrix.</p><a href="' . e(url('/')) . '">// RETURN TO HOME</a></div></body></html>';
     }
 }
