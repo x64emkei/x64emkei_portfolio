@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Channels</div>
+        <h1 class="admin-page-title">Social Links</h1>
+        <p class="admin-page-subtitle">Manage external developer profiles, repository destinations, and contact links.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Social Link Form -->
     <div class="admin-card">

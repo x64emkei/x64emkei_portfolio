@@ -1,7 +1,17 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio Catalog</div>
+        <h1 class="admin-page-title">Create Project</h1>
+        <p class="admin-page-subtitle">Add a new software build, technical architecture notes, stack tags, and showcase links.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a href="<?= e(url('admin/projects')) ?>" class="btn-admin btn-admin-outline">&larr; Back to Projects</a>
+    </div>
+</div>
+
 <div class="admin-card">
     <div class="admin-card-header">
-        <h3 class="admin-card-title">&#10010; Deploy New System Project</h3>
-        <a href="<?= e(url('admin/projects')) ?>" class="btn-admin btn-admin-outline">&larr; BACK TO MATRIX</a>
+        <h3 class="admin-card-title">Project Specification</h3>
     </div>
 
     <form action="<?= e(url('admin/projects/create')) ?>" method="POST" enctype="multipart/form-data">

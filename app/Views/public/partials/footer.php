@@ -13,7 +13,7 @@ $currentYear = date('Y');
 <!-- MASTER PROFESSIONAL WEBSITE FOOTER -->
 <footer class="site-footer" id="siteFooter" role="contentinfo">
     <div class="footer-inner">
-        <!-- Main Footer Navigation Grid -->
+        <!-- Main Footer Navigation Grid (5 Balanced Columns) -->
         <div class="footer-grid">
             <!-- Col 1: Identity & Brand -->
             <div class="footer-col footer-col-brand">
@@ -22,7 +22,7 @@ $currentYear = date('Y');
                     <span class="footer-brand-name">x64emkei<span class="brand-dot">.</span>dev</span>
                 </div>
                 <p class="footer-brand-desc">
-                    Portfolio of <strong>Michael Benedict Ordenes</strong>, a Computer Science student interested in software, computer systems, and homelab projects.
+                    Portfolio of <strong>Michael Benedict Ordenes</strong>, a Computer Science student building resilient software, virtualized homelabs, and preserved computing systems.
                 </p>
                 <div class="footer-telemetry-pill" title="Official Application Timezone: Asia/Manila (GMT+8)">
                     <span class="pht-dot"></span>
@@ -32,7 +32,7 @@ $currentYear = date('Y');
 
             <!-- Col 2: Explore Navigation -->
             <div class="footer-col">
-                <h4 class="footer-col-title">// EXPLORE</h4>
+                <h4 class="footer-col-title">Explore</h4>
                 <ul class="footer-links">
                     <li><a href="<?= url('/') ?>">Home</a></li>
                     <li><a href="<?= url('about') ?>">About</a></li>
@@ -44,28 +44,28 @@ $currentYear = date('Y');
 
             <!-- Col 3: Resources -->
             <div class="footer-col">
-                <h4 class="footer-col-title">// RESOURCES</h4>
+                <h4 class="footer-col-title">Resources</h4>
                 <ul class="footer-links">
-                    <li><a href="<?= url('work#portfolio') ?>">Portfolio & Projects</a></li>
+                    <li><a href="<?= url('work#portfolio') ?>">Portfolio &amp; Projects</a></li>
                     <li><a href="<?= url('work#laboratory') ?>">Technical Lab</a></li>
                     <li><a href="<?= url('work#hardware') ?>">Hardware Archive</a></li>
-                    <li><a href="<?= url('journal#tutorials') ?>">Tutorials & Guides</a></li>
+                    <li><a href="<?= url('journal#tutorials') ?>">Tutorials &amp; Guides</a></li>
                     <li><a href="<?= url('journal#ai-manifesto') ?>">AI Principles</a></li>
                 </ul>
             </div>
 
             <!-- Col 4: Connect & Verified Profiles -->
             <div class="footer-col">
-                <h4 class="footer-col-title">// CONNECT</h4>
+                <h4 class="footer-col-title">Connect</h4>
                 <ul class="footer-links">
                     <li>
                         <a href="https://github.com/x64_emkei" target="_blank" rel="noopener noreferrer">
-                            GitHub &rarr;
+                            GitHub &nearr;
                         </a>
                     </li>
                     <li>
                         <a href="https://linkedin.com/in/michael-ordenes/" target="_blank" rel="noopener noreferrer">
-                            LinkedIn &rarr;
+                            LinkedIn &nearr;
                         </a>
                     </li>
                     <li>
@@ -75,7 +75,7 @@ $currentYear = date('Y');
                     </li>
                     <li>
                         <a href="<?= url('contact#inquiry') ?>">
-                            Send Inquiry Form
+                            Send Inquiry
                         </a>
                     </li>
                 </ul>
@@ -83,7 +83,7 @@ $currentYear = date('Y');
 
             <!-- Col 5: Website Information -->
             <div class="footer-col">
-                <h4 class="footer-col-title">// WEBSITE INFO</h4>
+                <h4 class="footer-col-title">Site Info</h4>
                 <ul class="footer-links">
                     <li><a href="<?= url('privacy') ?>">Privacy Policy</a></li>
                     <li><a href="<?= url('terms') ?>">Terms of Use</a></li>
@@ -91,23 +91,24 @@ $currentYear = date('Y');
                     <li><a href="<?= url('sitemap') ?>">Sitemap</a></li>
                 </ul>
             </div>
+        </div>
 
-            <!-- Col 6: Administration (Subtle & Secondary) -->
-            <div class="footer-col footer-col-admin">
-                <h4 class="footer-col-title">// ADMINISTRATION</h4>
-                <p class="footer-admin-note">Manage website content.</p>
-                <a href="<?= url('admin/login') ?>" class="footer-admin-link" aria-label="CMS Admin Login">
-                    <svg class="admin-lock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                    </svg>
-                    <span>Admin Login</span>
-                </a>
+        <!-- Compact Operator Administration Strip -->
+        <div class="footer-admin-bar">
+            <div class="footer-admin-meta">
                 <div class="footer-auth-status">
                     <span class="auth-dot"></span>
                     <span>SYS.SECURE // RBAC ENFORCED</span>
                 </div>
+                <p class="footer-admin-note">Authorized operator workspace for content, media, and telemetry management.</p>
             </div>
+            <a href="<?= url('admin/login') ?>" class="footer-admin-link" aria-label="CMS Admin Login">
+                <svg class="admin-lock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span>Admin Portal</span>
+            </a>
         </div>
 
         <!-- Footer Bottom Bar -->

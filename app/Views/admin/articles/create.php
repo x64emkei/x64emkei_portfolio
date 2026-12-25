@@ -1,7 +1,12 @@
-<div style="margin-bottom: 24px;">
-    <a href="<?= url('admin/articles') ?>" style="color: #64748b; text-decoration: none; font-size: 0.8rem;">&larr; BACK TO ARTICLES</a>
-    <h1 style="color: var(--admin-cyan); margin: 8px 0 4px 0; font-size: 1.3rem;">CREATE ARTICLE</h1>
-    <p style="color: #64748b; margin: 0; font-size: 0.8rem;">Write a technical article using Markdown. The published page will format the headings, lists, links, quotes, and code for you.</p>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Publishing</div>
+        <h1 class="admin-page-title">Create Article</h1>
+        <p class="admin-page-subtitle">Write a technical article using Markdown. Headings, lists, links, quotes, and fenced code blocks format automatically.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a href="<?= url('admin/articles') ?>" class="btn-admin btn-admin-outline">&larr; Back to Articles</a>
+    </div>
 </div>
 
 <form method="POST" action="<?= url('admin/articles/create') ?>" class="admin-card" style="max-width: 900px;">

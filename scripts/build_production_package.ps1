@@ -43,8 +43,10 @@ Get-ChildItem -Path "$deployDir\storage\cache" -Exclude ".gitkeep" | Remove-Item
 $copyFiles = @(
     "index.php",
     "style.css",
+    "admin.css",
     "script.js",
     ".htaccess",
+    "robots.txt",
     "composer.json"
 )
 

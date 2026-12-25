@@ -25,12 +25,7 @@ class Article extends BaseModel
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        foreach ($articles as &$art) {
-            $art['tags'] = self::getTagsForArticle((int)$art['id']);
-        }
-
-        return $articles;
+        return self::attachTags($articles);
     }
 
     public static function countPublished(): int
@@ -54,11 +49,7 @@ class Article extends BaseModel
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        foreach ($articles as &$art) {
-            $art['tags'] = self::getTagsForArticle((int)$art['id']);
-        }
-        return $articles;
+        return self::attachTags($articles);
     }
 
     public static function findBySlug(string $slug): ?array
@@ -105,11 +96,7 @@ class Article extends BaseModel
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        foreach ($articles as &$art) {
-            $art['tags'] = self::getTagsForArticle((int)$art['id']);
-        }
-        return $articles;
+        return self::attachTags($articles);
     }
 
     public static function getByTag(int $tagId, int $limit = 20, int $offset = 0): array
@@ -129,11 +116,7 @@ class Article extends BaseModel
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-        foreach ($articles as &$art) {
-            $art['tags'] = self::getTagsForArticle((int)$art['id']);
-        }
-        return $articles;
+        return self::attachTags($articles);
     }
 
     public static function search(string $query, int $limit = 20): array
@@ -154,9 +137,39 @@ class Article extends BaseModel
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         $articles = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return self::attachTags($articles);
+    }
+
+    /**
+     * Batch-load tags for a list of articles in a single query to avoid N+1 overhead.
+     */
+    private static function attachTags(array $articles): array
+    {
+        if (empty($articles)) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_map(static fn(array $a): int => (int)$a['id'], $articles)));
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $pdo = Database::getConnection();
+        $sql = "SELECT p.article_id, t.* FROM `article_tags` t
+                JOIN `article_tag_pivot` p ON p.tag_id = t.id
+                WHERE p.article_id IN ({$placeholders})
+                ORDER BY t.name ASC";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($ids);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $tagsByArticle = [];
+        foreach ($rows as $row) {
+            $artId = (int)$row['article_id'];
+            unset($row['article_id']);
+            $tagsByArticle[$artId][] = $row;
+        }
 
         foreach ($articles as &$art) {
-            $art['tags'] = self::getTagsForArticle((int)$art['id']);
+            $art['tags'] = $tagsByArticle[(int)$art['id']] ?? [];
         }
         return $articles;
     }

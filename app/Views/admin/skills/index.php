@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Skills Matrix</h1>
+        <p class="admin-page-subtitle">Manage technical skills, categories, and proficiency benchmarks displayed on the About page.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Skill Form -->
     <div class="admin-card">

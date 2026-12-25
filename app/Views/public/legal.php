@@ -16,6 +16,7 @@ $pageTitle = $titles[$legalType] ?? 'Website Information';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?> // x64emkei.dev</title>
+    <?php $seoTitle = $pageTitle . ' // x64emkei.dev'; $seoDesc = $pageTitle . ' for Michael Benedict Ordenes (x64emkei.dev).'; require __DIR__ . '/partials/seo_head.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -128,40 +129,40 @@ $pageTitle = $titles[$legalType] ?? 'Website Information';
                     <h3 class="bento-heading" style="color: var(--text-primary); margin: 12px 0 16px 0;">
                         <span style="color: var(--primary); font-family: var(--font-mono); margin-right: 6px;">// 1.</span>COMPLETE PLATFORM SITEMAP
                     </h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
-                        <div class="bento-card" style="padding: 20px; background: rgba(9, 11, 16, 0.8); border-left: 3px solid var(--primary);">
-                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">// 1. HOME &amp; PROFILE</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+                        <div class="surface-inset-card" style="border-left: 3px solid var(--primary);">
+                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">1. Home &amp; Profile</h4>
                             <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-size: var(--font-size-sm);">
                                 <li><a href="<?= url('/') ?>" style="color: var(--primary); text-decoration: none;">&rsaquo; Homepage &amp; Telemetry</a></li>
-                                <li><a href="<?= url('/#featured') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Featured Programs</a></li>
+                                <li><a href="<?= url('/#featured') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Featured Programs</a></li>
                             </ul>
                         </div>
-                        <div class="bento-card" style="padding: 20px; background: rgba(9, 11, 16, 0.8); border-left: 3px solid var(--primary);">
-                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">// 2. ABOUT</h4>
+                        <div class="surface-inset-card" style="border-left: 3px solid var(--primary);">
+                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">2. About</h4>
                             <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-size: var(--font-size-sm);">
                                 <li><a href="<?= url('about#biography') ?>" style="color: var(--primary); text-decoration: none;">&rsaquo; Biography &amp; Focus</a></li>
-                                <li><a href="<?= url('about#education') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Education History</a></li>
-                                <li><a href="<?= url('about#skills') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Technical Proficiencies</a></li>
-                                <li><a href="<?= url('about#experience') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Experience &amp; Roles</a></li>
-                                <li><a href="<?= url('about#certifications') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Certifications &amp; Honors</a></li>
+                                <li><a href="<?= url('about#education') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Education History</a></li>
+                                <li><a href="<?= url('about#skills') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Technical Proficiencies</a></li>
+                                <li><a href="<?= url('about#experience') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Experience &amp; Roles</a></li>
+                                <li><a href="<?= url('about#certifications') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Certifications &amp; Honors</a></li>
                             </ul>
                         </div>
-                        <div class="bento-card" style="padding: 20px; background: rgba(9, 11, 16, 0.8); border-left: 3px solid var(--accent-amber);">
-                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">// 3. WORK &amp; LABS</h4>
+                        <div class="surface-inset-card" style="border-left: 3px solid var(--accent-amber);">
+                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">3. Work &amp; Labs</h4>
                             <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-size: var(--font-size-sm);">
                                 <li><a href="<?= url('work#portfolio') ?>" style="color: var(--primary); text-decoration: none;">&rsaquo; Portfolio &amp; Projects</a></li>
-                                <li><a href="<?= url('work#services') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Engineering Services</a></li>
-                                <li><a href="<?= url('work#laboratory') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Technical Laboratory</a></li>
-                                <li><a href="<?= url('work#hardware') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Hardware Archive</a></li>
+                                <li><a href="<?= url('work#services') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Engineering Services</a></li>
+                                <li><a href="<?= url('work#laboratory') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Technical Laboratory</a></li>
+                                <li><a href="<?= url('work#hardware') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Hardware Archive</a></li>
                             </ul>
                         </div>
-                        <div class="bento-card" style="padding: 20px; background: rgba(9, 11, 16, 0.8); border-left: 3px solid var(--accent-green);">
-                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">// 4. JOURNAL</h4>
+                        <div class="surface-inset-card" style="border-left: 3px solid var(--accent-green);">
+                            <h4 style="color: var(--text-primary); font-family: var(--font-mono); font-size: var(--font-size-sm); margin: 0 0 12px 0;">4. Journal</h4>
                             <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-size: var(--font-size-sm);">
                                 <li><a href="<?= url('journal#blog') ?>" style="color: var(--primary); text-decoration: none;">&rsaquo; Blog Articles</a></li>
-                                <li><a href="<?= url('journal#tutorials') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Tutorials &amp; Guides</a></li>
-                                <li><a href="<?= url('journal#technical-notes') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Technical Notes</a></li>
-                                <li><a href="<?= url('journal#research') ?>" style="color: var(--text-muted); text-decoration: none;">&rsaquo; Research Papers</a></li>
+                                <li><a href="<?= url('journal#tutorials') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Tutorials &amp; Guides</a></li>
+                                <li><a href="<?= url('journal#technical-notes') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Technical Notes</a></li>
+                                <li><a href="<?= url('journal#research') ?>" style="color: var(--text-secondary); text-decoration: none;">&rsaquo; Research Papers</a></li>
                                 <li><a href="<?= url('journal/ai-manifesto') ?>" style="color: var(--primary); text-decoration: none;">&rsaquo; AI Principles</a></li>
                             </ul>
                         </div>

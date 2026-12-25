@@ -1,43 +1,57 @@
-<div class="admin-card">
-    <div class="admin-card-header">
-        <h3 class="admin-card-title">&#128187; Project Portfolio Matrix</h3>
-        <a href="<?= e(url('admin/projects/create')) ?>" class="btn-admin btn-admin-cyan">+ NEW PROJECT BUILD</a>
+<header class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">Projects</h1>
+        <p class="admin-page-subtitle">Manage published software builds, featured showcase items, and technical specifications.</p>
     </div>
+    <div class="admin-page-actions">
+        <a href="<?= e(url('admin/projects/create')) ?>" class="btn-admin btn-admin-primary">+ New project</a>
+    </div>
+</header>
 
+<div style="margin-bottom: 16px;">
+    <span class="admin-count-pill"><?= count($projects ?? []) ?> projects</span>
+</div>
+
+<?php if (empty($projects)): ?>
+    <div class="admin-card">
+        <p class="admin-card-subtitle">No projects created yet. Click &ldquo;+ New project&rdquo; to publish your first build.</p>
+    </div>
+<?php else: ?>
+    <!-- NON-CARD: Open Tailscale-style table directly on canvas -->
     <table class="admin-table">
         <thead>
             <tr>
-                <th>ID / CODE</th>
-                <th>PROJECT TITLE</th>
-                <th>CATEGORY</th>
-                <th>METRIC / STATUS</th>
-                <th>VISIBILITY</th>
-                <th>ACTIONS</th>
+                <th>Code</th>
+                <th>Project</th>
+                <th>Category</th>
+                <th>Metric / Status</th>
+                <th>Visibility</th>
+                <th style="text-align: right;">Actions</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($projects as $proj): ?>
                 <tr>
-                    <td><span style="font-size: 0.75rem; color: var(--admin-cyan);"><?= e($proj['code_id']) ?></span></td>
+                    <td><span style="font-family: var(--admin-font-mono); font-size: 0.76rem; color: var(--admin-orange);"><?= e($proj['code_id']) ?></span></td>
                     <td>
-                        <b><?= e($proj['title']) ?></b><br>
-                        <span style="font-size: 0.75rem; color: #64748b;"><?= e(substr($proj['tagline'], 0, 70)) ?>...</span>
+                        <strong style="color: var(--admin-text);"><?= e($proj['title']) ?></strong><br>
+                        <span style="font-size: 0.8rem; color: var(--admin-text-muted);"><?= e(substr((string)$proj['tagline'], 0, 75)) ?><?= strlen((string)$proj['tagline']) > 75 ? '…' : '' ?></span>
                     </td>
-                    <td><span class="status-pill" style="border: 1px solid rgba(255,42,42,0.3);"><?= e($proj['category']) ?></span></td>
-                    <td style="font-size: 0.78rem;"><?= e($proj['performance_metric'] ?: $proj['operational_status']) ?></td>
+                    <td><span class="status-pill status-muted"><?= e($proj['category']) ?></span></td>
+                    <td style="font-size: 0.82rem;"><?= e($proj['performance_metric'] ?: $proj['operational_status']) ?></td>
                     <td>
                         <?php if ($proj['is_published']): ?>
-                            <span class="status-pill status-active">PUBLISHED</span>
+                            <span class="status-pill status-active">Published</span>
                         <?php else: ?>
-                            <span class="status-pill status-draft">DRAFT</span>
+                            <span class="status-pill status-draft">Draft</span>
                         <?php endif; ?>
                     </td>
-                    <td>
-                        <div style="display: flex; gap: 8px;">
-                            <a href="<?= e(url('admin/projects/' . $proj['id'] . '/edit')) ?>" class="btn-admin btn-admin-outline" style="padding: 4px 8px; font-size: 0.72rem;">EDIT</a>
-                            <form action="<?= e(url('admin/projects/' . $proj['id'] . '/delete')) ?>" method="POST" onsubmit="return confirm('Purge project <?= e($proj['title']) ?> permanently?');">
+                    <td style="text-align: right; white-space: nowrap;">
+                        <div style="display: inline-flex; gap: 6px;">
+                            <a href="<?= e(url('admin/projects/' . $proj['id'] . '/edit')) ?>" class="btn-admin btn-admin-outline btn-admin-sm">Edit</a>
+                            <form action="<?= e(url('admin/projects/' . $proj['id'] . '/delete')) ?>" method="POST" onsubmit="return confirm('Delete project <?= e($proj['title']) ?> permanently?');" style="margin: 0;">
                                 <?= csrf_field() ?>
-                                <button type="submit" class="btn-admin btn-admin-danger" style="padding: 4px 8px; font-size: 0.72rem;">DELETE</button>
+                                <button type="submit" class="btn-admin btn-admin-danger btn-admin-sm">Delete</button>
                             </form>
                         </div>
                     </td>
@@ -45,4 +59,4 @@
             <?php endforeach; ?>
         </tbody>
     </table>
-</div>
+<?php endif; ?>

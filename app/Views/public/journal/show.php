@@ -63,7 +63,7 @@
 
                     <?php if (!empty($article['featured_image'])): ?>
                     <div style="margin-bottom: 30px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border);">
-                        <img src="<?= e(asset($article['featured_image'])) ?>" alt="<?= e($article['title']) ?>" style="width: 100%; max-height: 440px; object-fit: cover; display: block;">
+                        <img src="<?= e(asset($article['featured_image'])) ?>" alt="<?= e($article['title']) ?>" loading="lazy" decoding="async" style="width: 100%; max-height: 440px; object-fit: cover; display: block;">
                     </div>
                     <?php endif; ?>
 

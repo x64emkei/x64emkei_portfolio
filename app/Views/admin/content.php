@@ -1,163 +1,108 @@
-<div style="margin-bottom: 28px;">
-    <h1 style="color: var(--admin-cyan); margin: 0 0 6px 0; font-size: 1.4rem;">CONTENT MANAGEMENT</h1>
-    <p style="color: #64748b; margin: 0; font-size: 0.85rem;">Manage public pages, projects, services, articles, and contact information.</p>
-</div>
-
-<!-- Architecture Sections -->
-<div style="display: flex; flex-direction: column; gap: 28px;">
-
-    <!-- ABOUT SECTION MANAGEMENT -->
-    <div class="admin-card">
-        <div class="admin-card-header" style="border-bottom: 1px solid var(--admin-border); padding-bottom: 12px; margin-bottom: 18px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.2rem; color: var(--admin-cyan);">&#128100;</span>
-                <h3 class="admin-card-title" style="margin: 0;">01 // ABOUT</h3>
-            </div>
-            <a href="<?= e(url('/about')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW PUBLIC &nearr;</a>
-        </div>
-        <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px;">Manage your profile, education, skills, experience, and certifications.</p>
-
-        <div class="layout-auto-grid" style="gap: 14px;">
-            <a href="<?= e(url('admin/profile')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">/about/biography</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Biography & Profile</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Bio narrative, title & photo</div>
-            </a>
-            <a href="<?= e(url('admin/education')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">/about/education</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Education (<?= (int)($counts['education'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Degrees, university & honors</div>
-            </a>
-            <a href="<?= e(url('admin/skills')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-green); font-weight: 700;">/about/skills</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Skills Matrix (<?= (int)($counts['skills'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Languages, tools & proficiencies</div>
-            </a>
-            <a href="<?= e(url('admin/experience')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">/about/experience</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Experience (<?= (int)($counts['experience'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Roles, companies & affiliations</div>
-            </a>
-            <a href="<?= e(url('admin/certifications')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: #FF5252; font-weight: 700;">/about/certifications</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Certs & Honors (<?= (int)($counts['certifications'] ?? 0) + (int)($counts['achievements'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Certifications & recognitions</div>
-            </a>
-        </div>
+<header class="admin-page-header">
+    <div>
+        <h1 class="admin-page-title">Content Hub</h1>
+        <p class="admin-page-subtitle">Direct access to every portfolio section, publishing archive, and public route editor.</p>
     </div>
-
-    <!-- WORK SECTION MANAGEMENT -->
-    <div class="admin-card">
-        <div class="admin-card-header" style="border-bottom: 1px solid rgba(255, 0, 127, 0.2); padding-bottom: 12px; margin-bottom: 18px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.2rem; color: var(--admin-magenta);">&#9881;</span>
-                <h3 class="admin-card-title" style="margin: 0;">02 // WORK & SERVICES</h3>
-            </div>
-            <a href="<?= e(url('/work')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW PUBLIC &nearr;</a>
-        </div>
-        <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px;">Manage software projects, services, technical lab content, and hardware records.</p>
-
-        <div class="layout-auto-grid" style="gap: 14px;">
-            <a href="<?= e(url('admin/projects')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-magenta); font-weight: 700;">/work/projects</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Projects (<?= (int)($counts['projects'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Repositories, live URLs & stacks</div>
-            </a>
-            <a href="<?= e(url('admin/services')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">/work/services</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Technical Services (<?= (int)($counts['services'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Consulting, architecture & dev</div>
-            </a>
-            <a href="<?= e(url('admin/sections')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-green); font-weight: 700;">/work/laboratory</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Technical Lab</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Experiments and technical notes</div>
-            </a>
-            <a href="<?= e(url('admin/hardware')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-amber); font-weight: 700;">/work/hardware</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Hardware Archive (<?= (int)($counts['hardware'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Vintage computing & test nodes</div>
-            </a>
-        </div>
+    <div class="admin-page-actions">
+        <a href="<?= e(url('admin/projects/create')) ?>" class="btn-admin btn-admin-primary">+ New project</a>
+        <a href="<?= e(url('admin/articles/create')) ?>" class="btn-admin btn-admin-outline">+ New article</a>
     </div>
+</header>
 
-    <!-- JOURNAL SECTION MANAGEMENT -->
-    <div class="admin-card">
-        <div class="admin-card-header" style="border-bottom: 1px solid rgba(16, 185, 129, 0.2); padding-bottom: 12px; margin-bottom: 18px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.2rem; color: var(--admin-green);">&#9998;</span>
-                <h3 class="admin-card-title" style="margin: 0;">03 // JOURNAL</h3>
-            </div>
-            <a href="<?= e(url('/journal')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW PUBLIC &nearr;</a>
-        </div>
-        <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px;">Publish articles, guides, notes, and AI principles.</p>
-
-        <div class="layout-auto-grid" style="gap: 14px;">
-            <a href="<?= e(url('admin/articles')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-green); font-weight: 700;">/journal/blog & /journal/articles</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">All Articles (<?= (int)($counts['articles'] ?? 0) ?>)</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Create, edit & categorize articles</div>
-            </a>
-            <a href="<?= e(url('admin/articles/create')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">+ CREATE</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Publish New Article</div>
-                <div style="font-size: 0.75rem; color: #64748b;">Markdown editor & tag assignment</div>
-            </a>
-            <a href="<?= e(url('/journal/ai-manifesto')) ?>" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 16px; border-radius: 4px; transition: border-color 0.2s;">
-                <div style="font-size: 0.75rem; color: var(--admin-magenta); font-weight: 700;">/journal/ai-manifesto</div>
-                <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">AI Principles</div>
-                <div style="font-size: 0.75rem; color: #64748b;">View the published article &nearr;</div>
-            </a>
-        </div>
+<!-- NON-CARD: Clean Hairline Directory Grouped by Public Route -->
+<section class="admin-section">
+    <div class="admin-section-head">
+        <h2 class="admin-section-title">About &amp; Dossier</h2>
+        <a href="<?= e(url('/about')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline btn-admin-sm">View public &nearr;</a>
     </div>
-
-    <!-- CONTACT & HOME SECTIONS MANAGEMENT -->
-    <div class="layout-form-grid" style="gap: 24px;">
-        <!-- CONTACT MANAGEMENT -->
-        <div class="admin-card">
-            <div class="admin-card-header" style="border-bottom: 1px solid rgba(255, 82, 82, 0.2); padding-bottom: 12px; margin-bottom: 18px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.2rem; color: #FF5252;">&#9993;</span>
-                    <h3 class="admin-card-title" style="margin: 0;">04 // CONTACT</h3>
-                </div>
-                <a href="<?= e(url('/contact')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW PUBLIC &nearr;</a>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <a href="<?= e(url('admin/messages')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 14px; border-radius: 4px;">
-                    <div style="font-size: 0.75rem; color: var(--admin-magenta); font-weight: 700;">/contact/inquiry</div>
-                    <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Messages (<?= (int)($counts['messages'] ?? 0) ?>)</div>
-                    <div style="font-size: 0.75rem; color: #64748b;">Read, reply and inspect contact inquiries</div>
-                </a>
-                <a href="<?= e(url('admin/social')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 14px; border-radius: 4px;">
-                    <div style="font-size: 0.75rem; color: #FF5252; font-weight: 700;">/contact/social</div>
-                    <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Social Links (<?= (int)($counts['social'] ?? 0) ?>)</div>
-                    <div style="font-size: 0.75rem; color: #64748b;">GitHub, LinkedIn, Discord, Telegram & email</div>
-                </a>
-            </div>
-        </div>
-
-        <!-- HOME SECTIONS ARCHITECTURE -->
-        <div class="admin-card">
-            <div class="admin-card-header" style="border-bottom: 1px solid rgba(168, 85, 247, 0.2); padding-bottom: 12px; margin-bottom: 18px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.2rem; color: #a855f7;">&#8962;</span>
-                    <h3 class="admin-card-title" style="margin: 0;">05 // HOME PAGE</h3>
-                </div>
-                <a href="<?= e(url('/')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW PUBLIC &nearr;</a>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <a href="<?= e(url('admin/sections')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 14px; border-radius: 4px;">
-                    <div style="font-size: 0.75rem; color: #a855f7; font-weight: 700;">/</div>
-                    <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Home Sections (<?= (int)($counts['sections'] ?? 0) ?>)</div>
-                    <div style="font-size: 0.75rem; color: #64748b;">Configure order, visibility, and titles</div>
-                </a>
-                <a href="<?= e(url('admin/settings/navigation')) ?>" style="text-decoration: none; display: block; background: rgba(7, 9, 14, 0.6); border: 1px solid var(--admin-border); padding: 14px; border-radius: 4px;">
-                    <div style="font-size: 0.75rem; color: var(--admin-cyan); font-weight: 700;">NAVIGATION SETTINGS</div>
-                    <div style="font-size: 0.95rem; font-weight: 600; color: #f8fafc; margin: 4px 0;">Navigation Settings</div>
-                    <div style="font-size: 0.75rem; color: #64748b;">Manage main categories and child pages</div>
-                </a>
-            </div>
-        </div>
+    <div class="admin-directory-list">
+        <a href="<?= e(url('admin/profile')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Biography &amp; Profile</div><div class="admin-directory-route">/about#biography</div></div>
+            <div class="admin-directory-desc">Bio narrative, headline title, availability, and avatar</div>
+            <span class="admin-count-pill">Edit &rarr;</span>
+        </a>
+        <a href="<?= e(url('admin/education')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Education</div><div class="admin-directory-route">/about#education</div></div>
+            <div class="admin-directory-desc">Degrees, institutions, timelines, and academic honors</div>
+            <span class="admin-count-pill"><?= (int)($counts['education'] ?? 0) ?> records</span>
+        </a>
+        <a href="<?= e(url('admin/skills')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Skills Matrix</div><div class="admin-directory-route">/about#skills</div></div>
+            <div class="admin-directory-desc">Languages, frameworks, infrastructure, and proficiency levels</div>
+            <span class="admin-count-pill"><?= (int)($counts['skills'] ?? 0) ?> skills</span>
+        </a>
+        <a href="<?= e(url('admin/experience')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Experience &amp; Leadership</div><div class="admin-directory-route">/about#experience</div></div>
+            <div class="admin-directory-desc">Roles, organizations, and community affiliations</div>
+            <span class="admin-count-pill"><?= (int)($counts['experience'] ?? 0) ?> roles</span>
+        </a>
+        <a href="<?= e(url('admin/certifications')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Certifications</div><div class="admin-directory-route">/about#certifications</div></div>
+            <div class="admin-directory-desc">Verified technical credentials and issuing bodies</div>
+            <span class="admin-count-pill"><?= (int)($counts['certifications'] ?? 0) ?> certs</span>
+        </a>
+        <a href="<?= e(url('admin/achievements')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Honors &amp; Achievements</div><div class="admin-directory-route">/about#certifications</div></div>
+            <div class="admin-directory-desc">Academic distinctions, competitions, and recognitions</div>
+            <span class="admin-count-pill"><?= (int)($counts['achievements'] ?? 0) ?> awards</span>
+        </a>
     </div>
+</section>
 
-</div>
+<section class="admin-section">
+    <div class="admin-section-head">
+        <h2 class="admin-section-title">Work, Services &amp; Hardware Lab</h2>
+        <a href="<?= e(url('/work')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline btn-admin-sm">View public &nearr;</a>
+    </div>
+    <div class="admin-directory-list">
+        <a href="<?= e(url('admin/projects')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Projects Matrix</div><div class="admin-directory-route">/work#portfolio</div></div>
+            <div class="admin-directory-desc">Repositories, live URLs, benchmarks, and featured builds</div>
+            <span class="admin-count-pill"><?= (int)($counts['projects'] ?? 0) ?> projects</span>
+        </a>
+        <a href="<?= e(url('admin/services')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Engineering Services</div><div class="admin-directory-route">/work#services</div></div>
+            <div class="admin-directory-desc">Consulting, systems engineering, and web architecture</div>
+            <span class="admin-count-pill"><?= (int)($counts['services'] ?? 0) ?> services</span>
+        </a>
+        <a href="<?= e(url('admin/hardware')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Hardware Archive</div><div class="admin-directory-route">/work#hardware</div></div>
+            <div class="admin-directory-desc">Vintage computing systems, restoration logs, and homelab nodes</div>
+            <span class="admin-count-pill"><?= (int)($counts['hardware'] ?? 0) ?> devices</span>
+        </a>
+    </div>
+</section>
+
+<section class="admin-section">
+    <div class="admin-section-head">
+        <h2 class="admin-section-title">Journal, Contact &amp; Site Structure</h2>
+        <a href="<?= e(url('/journal')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline btn-admin-sm">View journal &nearr;</a>
+    </div>
+    <div class="admin-directory-list">
+        <a href="<?= e(url('admin/articles')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Journal Articles</div><div class="admin-directory-route">/journal</div></div>
+            <div class="admin-directory-desc">Create, edit, categorize, and publish Markdown posts</div>
+            <span class="admin-count-pill"><?= (int)($counts['articles'] ?? 0) ?> articles</span>
+        </a>
+        <a href="<?= e(url('admin/messages')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Inbox Messages</div><div class="admin-directory-route">/contact#inquiry</div></div>
+            <div class="admin-directory-desc">Review, mark read, and manage incoming inquiries</div>
+            <span class="admin-count-pill"><?= (int)($counts['messages'] ?? 0) ?> messages</span>
+        </a>
+        <a href="<?= e(url('admin/social')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Social Links</div><div class="admin-directory-route">/contact#social</div></div>
+            <div class="admin-directory-desc">GitHub, LinkedIn, ACM, and direct communication links</div>
+            <span class="admin-count-pill"><?= (int)($counts['social'] ?? 0) ?> links</span>
+        </a>
+        <a href="<?= e(url('admin/sections')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Home Sections</div><div class="admin-directory-route">/</div></div>
+            <div class="admin-directory-desc">Configure homepage section order, visibility, and titles</div>
+            <span class="admin-count-pill"><?= (int)($counts['sections'] ?? 0) ?> sections</span>
+        </a>
+        <a href="<?= e(url('admin/settings/navigation')) ?>" class="admin-directory-row">
+            <div><div class="admin-directory-title">Navigation Tree</div><div class="admin-directory-route">/admin/settings/navigation</div></div>
+            <div class="admin-directory-desc">Customize main navigation categories and child links</div>
+            <span class="admin-count-pill">Configure &rarr;</span>
+        </a>
+    </div>
+</section>

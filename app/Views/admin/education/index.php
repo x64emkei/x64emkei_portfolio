@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Education Records</h1>
+        <p class="admin-page-subtitle">Manage degrees, institutions, study timelines, and academic honors.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Education Form -->
     <div class="admin-card">

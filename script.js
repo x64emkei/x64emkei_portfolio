@@ -70,9 +70,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Clean up drawer state if viewport expands to tablet or desktop (>= 768px)
+    // Clean up drawer state if viewport expands to desktop (>= 1024px)
     window.addEventListener('resize', () => {
-        if (window.innerWidth >= 768 && sidebar && sidebar.classList.contains('open')) {
+        if (window.innerWidth >= 1024 && sidebar && sidebar.classList.contains('open')) {
             closeSidebar();
         }
     });
@@ -340,27 +340,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // FIRST WEBPAGE LOAD DECODE EFFECT SEQUENCE
     // ==========================================
+    const glyphs = '0123456789ABCDEF_//<>[]#*+!~=%&$';
+
     const triggerFirstLoadDecode = () => {
-        setTimeout(() => {
-            // Decode hero title ("Michael Benedict Ordenes") and main hero headers
-            const heroTitle = document.querySelector('.hero-title');
-            const heroSubtitle = document.querySelector('.hero-subtitle-badge');
-            const heroTagText = document.querySelector('.hero-tag span:last-child');
-            const brandTitle = document.querySelector('.brand-title');
-            const brandSubtitle = document.querySelector('.brand-subtitle');
+        const heroTitle = document.querySelector('.hero-title');
+        const heroSubtitle = document.querySelector('.hero-subtitle-badge');
+        const heroTagText = document.querySelector('.hero-tag span:last-child');
+        const brandTitle = document.querySelector('.brand-title');
+        const brandSubtitle = document.querySelector('.brand-subtitle');
 
-            if (heroTitle) decodeElementText(heroTitle);
-            if (heroSubtitle) decodeElementText(heroSubtitle);
-            if (heroTagText) decodeElementText(heroTagText);
-            if (brandTitle) decodeElementText(brandTitle);
-            if (brandSubtitle) decodeElementText(brandSubtitle);
+        if (heroTitle) decodeElementText(heroTitle);
+        if (heroSubtitle) decodeElementText(heroSubtitle);
+        if (heroTagText) decodeElementText(heroTagText);
+        if (brandTitle) decodeElementText(brandTitle);
+        if (brandSubtitle) decodeElementText(brandSubtitle);
 
-            // Also decode the active section if loaded on a deep hash
-            const activeSec = document.querySelector('.page-view.active-view');
-            if (activeSec && activeSec.id !== 'home') {
-                decodeSectionHeaders(activeSec);
-            }
-        }, 180);
+        // Also decode the active section if loaded on a deep hash
+        const activeSec = document.querySelector('.page-view.active-view');
+        if (activeSec && activeSec.id !== 'home') {
+            decodeSectionHeaders(activeSec);
+        }
     };
 
     // Initial page load hash handling & first load decoding
@@ -380,9 +379,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 navigateToSection(hash, false);
             }, 100);
         } else {
-            setActiveNavLink('home');
             const homeSec = document.getElementById('home');
-            if (homeSec) homeSec.classList.add('active-view');
+            if (homeSec) {
+                setActiveNavLink('home');
+                homeSec.classList.add('active-view');
+            }
         }
         triggerFirstLoadDecode();
     };
@@ -449,21 +450,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 5. CYBER TEXT SCRAMBLE / DECODER EFFECT ENGINE
     // ==========================================
-    const glyphs = '0123456789ABCDEF_//<>[]#*+!~=%&$';
+    function randomGlyphsFor(chars) {
+        return chars
+            .map((char) => {
+                if (char === ' ' || char === '\n' || char === '\t' || char === '\r') return char;
+                return glyphs[Math.floor(Math.random() * glyphs.length)];
+            })
+            .join('');
+    }
 
-    function scrambleText(rawText, onUpdate, onComplete, speed = 28) {
+    function scrambleText(rawText, onUpdate, onComplete, speed = 26) {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             onUpdate(rawText);
             if (onComplete) onComplete();
             return null;
         }
 
-        const totalFrames = 12; // ~336ms total regardless of text length
+        const preSpinFrames = 5;  // Pure randomized pre-spin burst before resolving
+        const resolveFrames = 10; // Simultaneous staggered lock-in (~390ms total)
+        const totalFrames = preSpinFrames + resolveFrames;
         const chars = rawText.split('');
+
+        // Fresh random resolution order before every spin
         const resolveAt = chars.map((char) => {
             if (char === ' ' || char === '\n' || char === '\t' || char === '\r') return 0;
-            return Math.floor(Math.random() * (totalFrames - 3)) + 4;
+            return preSpinFrames + Math.floor(Math.random() * resolveFrames) + 1;
         });
+
+        // Immediately randomize before frame 1 so the text is random before every spin
+        onUpdate(randomGlyphsFor(chars));
 
         let frame = 0;
         const timer = setInterval(() => {
@@ -471,7 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = chars
                 .map((char, index) => {
                     if (char === ' ' || char === '\n' || char === '\t' || char === '\r') return char;
-                    if (frame >= resolveAt[index]) {
+                    if (frame > preSpinFrames && frame >= resolveAt[index]) {
                         return char;
                     }
                     return glyphs[Math.floor(Math.random() * glyphs.length)];
@@ -489,8 +504,21 @@ document.addEventListener('DOMContentLoaded', () => {
         return timer;
     }
 
-    function decodeElementText(el) {
+    function decodeElementText(el, rootEl = el) {
         if (!el) return;
+
+        if (rootEl === el) {
+            el.classList.add('is-scrambling');
+            el._pendingScrambles = 0;
+        }
+
+        const markDone = () => {
+            if (!rootEl) return;
+            rootEl._pendingScrambles = Math.max(0, (rootEl._pendingScrambles || 1) - 1);
+            if (rootEl._pendingScrambles === 0) {
+                rootEl.classList.remove('is-scrambling');
+            }
+        };
 
         // If element has mixed text nodes and element children (e.g. hero-title with .text-gradient)
         if (el.childNodes && el.childNodes.length > 1) {
@@ -498,23 +526,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
                     if (!node._originalText) node._originalText = node.textContent;
                     if (node._scrambleTimer) clearInterval(node._scrambleTimer);
+                    rootEl._pendingScrambles = (rootEl._pendingScrambles || 0) + 1;
                     node._scrambleTimer = scrambleText(node._originalText, (val) => {
                         node.textContent = val;
-                    });
+                    }, markDone);
                 } else if (node.nodeType === Node.ELEMENT_NODE) {
-                    decodeElementText(node);
+                    decodeElementText(node, rootEl);
                 }
             });
         } else if (el.firstElementChild) {
-            decodeElementText(el.firstElementChild);
+            decodeElementText(el.firstElementChild, rootEl);
         } else {
             const raw = el.getAttribute('data-raw-text') || el.textContent;
             if (!raw || !raw.trim()) return;
             el.setAttribute('data-raw-text', raw);
             if (el._scrambleTimer) clearInterval(el._scrambleTimer);
+            rootEl._pendingScrambles = (rootEl._pendingScrambles || 0) + 1;
             el._scrambleTimer = scrambleText(raw, (val) => {
                 el.textContent = val;
-            });
+            }, markDone);
         }
     }
 
@@ -593,13 +623,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // 7. TECHNO EQUALIZER BARS DYNAMIC PULSE
     // ==========================================
     const eqBars = document.querySelectorAll('.eq-bar');
-    if (eqBars.length > 0) {
+    if (eqBars.length > 0 && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         setInterval(() => {
+            if (document.hidden) return;
             eqBars.forEach((bar) => {
                 const heightPercent = Math.floor(Math.random() * 80) + 20;
                 bar.style.height = `${heightPercent}%`;
             });
-        }, 150);
+        }, 220);
     }
 
     // ==========================================

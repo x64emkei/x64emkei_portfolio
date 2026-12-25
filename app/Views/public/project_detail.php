@@ -65,7 +65,7 @@ $projectTechnologies = is_array($projectTechnologies) ? array_values(array_filte
                         <div>
                             <?php if ($projectImage !== ''): ?>
                                 <div style="border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 20px; box-shadow: var(--shadow-sm);">
-                                    <img src="<?= e(asset($projectImage)) ?>" alt="<?= e($project['title']) ?>" style="width: 100%; height: auto; display: block;">
+                                    <img src="<?= e(asset($projectImage)) ?>" alt="<?= e($project['title']) ?>" loading="lazy" decoding="async" style="width: 100%; height: auto; display: block;">
                                 </div>
                             <?php endif; ?>
 
@@ -90,29 +90,29 @@ $projectTechnologies = is_array($projectTechnologies) ? array_values(array_filte
 
                         <div>
                             <!-- Action Telemetry Links -->
-                            <div class="bento-card" style="padding: 20px; margin-bottom: 20px; background: rgba(9, 11, 16, 0.8);">
+                            <div class="surface-inset-card" style="margin-bottom: 20px;">
                                 <h3 class="bento-heading" style="font-size: var(--font-size-sm); color: var(--text-primary); margin: 0 0 14px 0;">
-                                    // PROJECT LINKS
+                                    Project Links
                                 </h3>
                                 <div style="display: flex; flex-direction: column; gap: 10px;">
                                     <?php if (!empty($project['demo_url'])): ?>
                                         <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none; justify-content: center;">
-                                            <span>&#9654; LAUNCH LIVE DEMO &nearr;</span>
+                                            <span>&#9654; Launch Live Demo &nearr;</span>
                                         </a>
                                     <?php endif; ?>
 
                                     <?php if (!empty($project['github_url'])): ?>
                                         <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration: none; justify-content: center;">
-                                            <span>&lt;/&gt; SOURCE REPOSITORY &nearr;</span>
+                                            <span>&lt;/&gt; Source Repository &nearr;</span>
                                         </a>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
                             <!-- Tech Stack Badges -->
-                            <div class="bento-card" style="padding: 20px; margin-bottom: 20px; background: rgba(9, 11, 16, 0.8);">
+                            <div class="surface-inset-card" style="margin-bottom: 20px;">
                                 <h3 class="bento-heading" style="font-size: var(--font-size-sm); color: var(--text-primary); margin: 0 0 14px 0;">
-                                    // TECHNOLOGIES &amp; PROTOCOLS
+                                    Technologies &amp; Stack
                                 </h3>
                                 <div class="skills-badge-list">
                                     <?php foreach ($projectTechnologies as $tag): ?>

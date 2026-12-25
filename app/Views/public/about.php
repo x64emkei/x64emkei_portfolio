@@ -2,11 +2,6 @@
 $activeSub = $activeSub ?? 'biography';
 $secHelper = new \App\Renderers\SectionRenderer($sections ?? []);
 $secAbout = $secHelper->getSection('about');
-$secBio = $secHelper->getSection('biography');
-$secEdu = $secHelper->getSection('education');
-$secSkills = $secHelper->getSection('skills');
-$secExp = $secHelper->getSection('experience');
-$secCerts = $secHelper->getSection('certifications');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,30 +18,31 @@ $secCerts = $secHelper->getSection('certifications');
 <body>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
 
-    <!-- Unified HUD Navigation (Utility Bar + Sidebar Rail + Mobile Drawer) -->
     <?php require __DIR__ . '/partials/header_nav.php'; ?>
 
     <main class="main-content" id="mainContent" tabindex="-1">
         <div class="view-wrapper">
             <div class="page-container" data-initial-section="<?= e($activeSub) ?>">
-                <!-- Breadcrumbs -->
-                <nav class="hud-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?= url('/') ?>">HOME</a>
-                    <span class="sep">/</span>
-                    <a href="<?= url('about') ?>">ABOUT</a>
-                    <span class="sep">/</span>
-                    <span class="current" id="breadcrumbActiveSection">PROFILE</span>
-                </nav>
+                <!-- Non-Card Open Console Header -->
+                <header class="console-page-header">
+                    <div class="console-page-header-copy">
+                        <nav class="console-breadcrumb" aria-label="Breadcrumb">
+                            <a href="<?= url('/') ?>">Home</a>
+                            <span>/</span>
+                            <a href="<?= url('about') ?>">About</a>
+                            <span>/</span>
+                            <span class="current" id="breadcrumbActiveSection">Biography</span>
+                        </nav>
+                        <h1 class="console-page-title"><?= e($secAbout['title'] ?: 'About Me') ?></h1>
+                        <p class="console-page-desc">Background, academic pathway, technical stack, leadership roles, and verified credentials.</p>
+                    </div>
+                    <div class="console-page-actions">
+                        <a href="<?= url('contact#inquiry') ?>" class="btn btn-primary" style="text-decoration: none;">Get in touch</a>
+                        <a href="<?= url('journal/ai-manifesto') ?>" class="btn btn-outline" style="text-decoration: none;">AI Principles</a>
+                    </div>
+                </header>
 
-                <!-- Authentic Section Header with Watermark -->
-                <div class="section-watermark-num">01</div>
-                <div class="section-header">
-                    <span class="section-subtitle">// PROFILE &amp; QUALIFICATIONS</span>
-                    <h2 class="section-title"><?= e($secAbout['title'] ?: 'About Me // Dossier') ?></h2>
-                    <div class="section-divider"></div>
-                </div>
-
-                <!-- Subnav Tabs (Anchor Jumps) -->
+                <!-- Clean Underline Tab Navigation -->
                 <div class="subnav-tabs" role="tablist" aria-label="About sections">
                     <a href="#biography" class="subnav-btn section-anchor-link active" data-target-section="biography" role="tab">Biography</a>
                     <a href="#education" class="subnav-btn section-anchor-link" data-target-section="education" role="tab">Education</a>
@@ -55,319 +51,262 @@ $secCerts = $secHelper->getSection('certifications');
                     <a href="#certifications" class="subnav-btn section-anchor-link" data-target-section="certifications" role="tab">Credentials &amp; Honors</a>
                 </div>
 
-                <div class="about-bento-grid">
-
-                    <!-- SECTION 1: BIOGRAPHY (Span 12) -->
-                    <section id="biography" class="content-section bento-card bento-bio" data-section-name="Biography" style="grid-column: span 12;">
-                        <div class="bio-card-layout">
-                            <div class="bio-card-text">
-                                <div>
-                                    <div class="bento-tag">
-                                        <span class="tag-rec-dot"></span>
-                                        <span>BIOGRAPHY // PROFILE</span>
-                                        <div class="win-controls">
-                                            <span class="win-btn">_</span>
-                                            <span class="win-btn win-close">&times;</span>
-                                        </div>
-                                    </div>
-                                    <h3 class="bento-heading">Curious mind passionate about systems, code, and hardware.</h3>
-                                    <div class="about-text">
-                                        <?php if (!empty($profile['bio_full'])): ?>
-                                            <?= nl2br(e($profile['bio_full'])) ?>
-                                        <?php else: ?>
-                                            <p>I’m a Computer Science student interested in software development, IT infrastructure, networking, systems administration, and emerging technologies.</p>
-                                            <p style="margin-top: 10px;">I enjoy turning ideas into functional projects and experimenting with both modern and legacy hardware/software.</p>
-                                        <?php endif; ?>
-                                    </div>
-                                </div>
-                                <div class="bio-card-actions">
-                                    <a href="<?= url('contact#inquiry') ?>" class="btn btn-primary" style="text-decoration: none;">
-                                        <span>Get In Touch</span>
-                                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            <polyline points="12 5 19 12 12 19"></polyline>
-                                        </svg>
-                                    </a>
-                                    <a href="<?= url('journal/ai-manifesto') ?>" class="btn btn-outline" style="text-decoration: none;">
-                                        <span class="btn-live-pip"></span>
-                                        <span><?= e($manifestoArticle['title'] ?? 'AI Principles') ?></span>
-                                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            <polyline points="12 5 19 12 12 19"></polyline>
-                                        </svg>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="bio-card-photo-pane">
-                                <img src="<?= asset($profile['avatar_url'] ?: 'images/me_2.png') ?>" alt="<?= e($profile['full_name']) ?>" class="bio-flush-photo" loading="lazy">
-                                <div class="bio-photo-telemetry">
-                                    <span class="tag-pulse"></span>
-                                    <span class="bio-photo-label">x64emkei // PROFILE</span>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- SECTION 2: EDUCATION (Span 6) -->
-                    <section id="education" class="content-section bento-card bento-edu" data-section-name="Education" style="grid-column: span 6;">
-                        <div class="bento-tag">
-                            <span class="tag-rec-dot"></span>
-                            <span>ACADEMICS // PATHWAY</span>
-                            <div class="win-controls">
-                                <span class="win-btn">_</span>
-                                <span class="win-btn win-close">&times;</span>
-                            </div>
-                        </div>
-                        <h3 class="bento-heading">Education &amp; Credentials</h3>
-
-                        <div class="edu-container">
-                            <?php if (empty($education)): ?>
-                                <!-- Undergraduate (Default / Staging) -->
-                                <div class="edu-entry-card">
-                                    <div class="edu-entry-header">
-                                        <span class="edu-level-badge">Undergraduate</span>
-                                        <span class="edu-status-badge">In Progress</span>
-                                    </div>
-                                    <div class="edu-degree-title">Bachelor of Science in Computer Science</div>
-                                    <div class="edu-school-row">
-                                        <svg class="edu-school-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                                        </svg>
-                                        <span class="edu-school-name">Laguna College of Business and Arts</span>
-                                    </div>
-                                </div>
-
-                                <!-- Senior High School -->
-                                <div class="edu-entry-card">
-                                    <div class="edu-entry-header">
-                                        <span class="edu-level-badge">Senior High School</span>
-                                        <span class="edu-status-badge edu-status-done">Completed</span>
-                                    </div>
-                                    <div class="edu-degree-title">Science, Technology, Engineering &amp; Mathematics (STEM)</div>
-                                    <div class="edu-school-row">
-                                        <svg class="edu-school-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                                        </svg>
-                                        <span class="edu-school-name">St. Vincent College of Cabuyao</span>
-                                    </div>
-                                </div>
+                <!-- 1. BIOGRAPHY (Non-Card Editorial Flow + Framed Portrait Card) -->
+                <section id="biography" class="content-section console-bio-split" data-section-name="Biography">
+                    <div>
+                        <h2 class="console-section-title" style="font-size: 1.35rem; margin-bottom: 12px;">
+                            <?= e($profile['tagline'] ?: 'Curious mind passionate about systems, code, and hardware.') ?>
+                        </h2>
+                        <div class="console-prose">
+                            <?php if (!empty($profile['bio_full'])): ?>
+                                <?= nl2br(e($profile['bio_full'])) ?>
                             <?php else: ?>
-                                <?php foreach ($education as $edu): ?>
-                                <div class="edu-entry-card">
-                                    <div class="edu-entry-header">
-                                        <span class="edu-level-badge"><?= e($edu['field_of_study'] ?? 'Academic Track') ?></span>
-                                        <span class="edu-status-badge"><?= e($edu['period'] ?? '') ?></span>
-                                    </div>
-                                    <div class="edu-degree-title"><?= e($edu['degree']) ?></div>
-                                    <div class="edu-school-row">
-                                        <svg class="edu-school-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                                        </svg>
-                                        <span class="edu-school-name"><?= e($edu['institution']) ?></span>
-                                    </div>
+                                <p>I’m a Computer Science student interested in software development, IT infrastructure, networking, systems administration, and emerging technologies.</p>
+                                <p style="margin-top: 12px;">I enjoy turning ideas into functional projects and experimenting with both modern virtualized infrastructure and legacy hardware platforms.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <figure class="console-portrait-frame" style="margin: 0;">
+                        <img src="<?= asset($profile['avatar_url'] ?: 'images/me_2.png') ?>" alt="<?= e($profile['full_name']) ?>" loading="lazy" decoding="async">
+                        <figcaption class="console-portrait-caption">
+                            <span>x64emkei</span>
+                            <span><?= e($profile['location'] ?? 'Laguna, PH') ?></span>
+                        </figcaption>
+                    </figure>
+                </section>
+
+                <!-- 2. EDUCATION (Non-Card Hairline Timeline Rows) -->
+                <section id="education" class="content-section console-section" data-section-name="Education">
+                    <div class="console-section-head">
+                        <div>
+                            <h2 class="console-section-title">Education</h2>
+                            <p class="console-section-sub">Academic background in Computer Science and STEM foundations.</p>
+                        </div>
+                        <span class="console-count-pill"><?= count($education ?? []) ?: 2 ?> records</span>
+                    </div>
+
+                    <div class="console-list">
+                        <?php if (empty($education)): ?>
+                            <div class="console-row">
+                                <div>
+                                    <div class="console-row-title">Bachelor of Science in Computer Science</div>
+                                    <div class="console-row-sub">Laguna College of Business and Arts</div>
+                                </div>
+                                <div class="console-row-sub">Undergraduate</div>
+                                <div class="console-row-meta">In Progress</div>
+                            </div>
+                            <div class="console-row">
+                                <div>
+                                    <div class="console-row-title">Science, Technology, Engineering &amp; Mathematics (STEM)</div>
+                                    <div class="console-row-sub">St. Vincent College of Cabuyao</div>
+                                </div>
+                                <div class="console-row-sub">Senior High School</div>
+                                <div class="console-row-meta">Completed</div>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($education as $edu):
+                                $eduPeriod = trim((string)($edu['period'] ?? (($edu['period_start'] ?? '') . (!empty($edu['period_end']) ? ' – ' . $edu['period_end'] : ''))));
+                            ?>
+                            <div class="console-row">
+                                <div>
+                                    <div class="console-row-title"><?= e($edu['degree']) ?></div>
+                                    <div class="console-row-sub"><?= e($edu['institution']) ?></div>
                                     <?php if (!empty($edu['description'])): ?>
-                                    <p style="color: var(--text-secondary); font-size: var(--font-size-xs); margin-top: 6px;">
-                                        <?= nl2br(e($edu['description'])) ?>
-                                    </p>
+                                        <div class="console-row-sub" style="color: var(--text-muted);"><?= nl2br(e($edu['description'])) ?></div>
                                     <?php endif; ?>
                                 </div>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </div>
-                    </section>
-
-                    <!-- SECTION 3: SKILLS (Span 6) -->
-                    <section id="skills" class="content-section bento-card bento-skills bento-skills-featured" data-section-name="Skills" style="grid-column: span 6;">
-                        <div class="featured-header-row">
-                            <div class="bento-tag featured-tag">
-                                <span class="tag-rec-dot"></span>
-                                <span>TECHNOLOGY STACK</span>
+                                <div class="console-row-sub"><?= e($edu['field_of_study'] ?? 'Academic Track') ?></div>
+                                <div class="console-row-meta"><?= e($eduPeriod) ?></div>
                             </div>
-                            <div class="featured-indicator">
-                                <span class="indicator-pulse-dot"></span>
-                                <span>Active Proficiency</span>
-                            </div>
-                        </div>
-                        <h3 class="bento-heading">Technical Skills &amp; Tooling</h3>
-
-                        <div class="skills-simple-container">
-                            <?php if (empty($skillsGrouped)): ?>
-                                <!-- Group 1: Programming & Scripting -->
-                                <div class="skills-group">
-                                    <div class="skills-group-header">
-                                        <span class="group-code-tag">DEV.01</span>
-                                        <h4 class="skills-group-title">Programming &amp; Scripting</h4>
-                                    </div>
-                                    <div class="skills-badge-list">
-                                        <span class="skill-badge">HTML5</span>
-                                        <span class="skill-badge">CSS3 / Grid</span>
-                                        <span class="skill-badge">JavaScript (ES6+)</span>
-                                        <span class="skill-badge">PHP 8.2+</span>
-                                        <span class="skill-badge">Python</span>
-                                        <span class="skill-badge">C++</span>
-                                        <span class="skill-badge">MySQL / MariaDB</span>
-                                    </div>
-                                </div>
-
-                                <!-- Group 2: Systems, Homelab & Virtualization -->
-                                <div class="skills-group">
-                                    <div class="skills-group-header">
-                                        <span class="group-code-tag tag-sys">SYS.02</span>
-                                        <h4 class="skills-group-title">Systems &amp; Virtualization</h4>
-                                    </div>
-                                    <div class="skills-badge-list">
-                                        <span class="skill-badge">Debian / Ubuntu Linux</span>
-                                        <span class="skill-badge skill-badge-highlight">Proxmox VE</span>
-                                        <span class="skill-badge">Docker Containers</span>
-                                        <span class="skill-badge">Tailscale Mesh</span>
-                                        <span class="skill-badge">DNS &amp; Routing</span>
-                                        <span class="skill-badge">Hardware Diags</span>
-                                    </div>
-                                </div>
-                            <?php else: ?>
-                                <?php foreach ($skillsGrouped as $category => $skillList): ?>
-                                <div class="skills-group">
-                                    <div class="skills-group-header">
-                                        <span class="group-code-tag">// <?= strtoupper(e($category)) ?></span>
-                                        <h4 class="skills-group-title"><?= e($category) ?></h4>
-                                    </div>
-                                    <div class="skills-badge-list">
-                                        <?php foreach ($skillList as $sk): ?>
-                                        <span class="skill-badge"><?= e($sk['name']) ?></span>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </div>
-                    </section>
-
-                    <!-- SECTION 4: EXPERIENCE & AFFILIATIONS (Span 12) -->
-                    <section id="experience" class="content-section bento-card bento-affiliations" data-section-name="Experience and Affiliations" style="grid-column: span 12;">
-                        <div class="bento-tag">
-                            <span class="tag-rec-dot"></span>
-                            <span>INVOLVEMENT // ORGS</span>
-                            <div class="win-controls">
-                                <span class="win-btn">_</span>
-                                <span class="win-btn win-close">&times;</span>
-                            </div>
-                        </div>
-                        <h3 class="bento-heading">Experience, Leadership &amp; Activities</h3>
-
-                        <div class="affiliation-list">
-                            <?php if (empty($experiences)): ?>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name">Alliance of Computer Engineering and Computer Science Students</div>
-                                        <div class="affiliation-role">Academic Organization, Secretary</div>
-                                    </div>
-                                </div>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name">National Youth Movement for the West Philippine Sea</div>
-                                        <div class="affiliation-role">Laguna Chapter Chairperson</div>
-                                    </div>
-                                </div>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name">FPJ Youth</div>
-                                        <div class="affiliation-role">Director for Communications and Publications</div>
-                                    </div>
-                                </div>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name">International Association of Engineers (IAENG)</div>
-                                        <div class="affiliation-role">Professional Organization Member</div>
-                                    </div>
-                                </div>
-                            <?php else: ?>
-                                <?php foreach ($experiences as $exp): ?>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name"><?= e($exp['company']) ?> &mdash; <span style="color: var(--accent-cyan);"><?= e($exp['position']) ?></span></div>
-                                        <div class="affiliation-role"><?= e($exp['period']) ?> &bull; <?= e($exp['description']) ?></div>
-                                    </div>
-                                </div>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </div>
-                    </section>
-
-                    <!-- SECTION 5: CERTIFICATIONS & CREDENTIALS (Span 12) -->
-                    <section id="certifications" class="content-section bento-card bento-retro" data-section-name="Certifications and Achievements" style="grid-column: span 12;">
-                        <div class="retro-header-row">
-                            <div class="bento-tag">
-                                <span class="tag-rec-dot"></span>
-                                <span>VERIFIED CREDENTIALS // HONORS</span>
-                            </div>
-                            <div class="retro-indicator">
-                                <span class="indicator-pulse-dot"></span>
-                                <span>Verified Records</span>
-                            </div>
-                        </div>
-                        <h3 class="bento-heading">Certifications, Credentials &amp; Honors</h3>
-
-                        <div class="edu-cert-list" style="margin-top: 18px;">
-                            <?php if (empty($certifications)): ?>
-                                <div class="edu-cert-card">
-                                    <span class="edu-cert-bullet"></span>
-                                    <div class="edu-cert-info">
-                                        <span class="edu-cert-name">Certified Six Sigma White Belt</span>
-                                        <span class="edu-cert-desc">Continuous Quality Improvement &amp; Process Optimization</span>
-                                    </div>
-                                </div>
-                                <div class="edu-cert-card">
-                                    <span class="edu-cert-bullet"></span>
-                                    <div class="edu-cert-info">
-                                        <span class="edu-cert-name">EF SET English Certificate &mdash; C1 Advanced</span>
-                                        <span class="edu-cert-desc">Proficient Professional Technical Communication</span>
-                                    </div>
-                                </div>
-                            <?php else: ?>
-                                <?php foreach ($certifications as $cert): ?>
-                                <div class="edu-cert-card">
-                                    <span class="edu-cert-bullet"></span>
-                                    <div class="edu-cert-info">
-                                        <span class="edu-cert-name"><?= e($cert['title']) ?> &mdash; <span style="color: var(--accent-cyan);"><?= e($cert['issuer']) ?></span></span>
-                                        <span class="edu-cert-desc"><?= e($cert['issue_date']) ?> &bull; <?= e($cert['credential_summary'] ?? $cert['description'] ?? '') ?></span>
-                                    </div>
-                                </div>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </div>
-
-                        <?php if (!empty($achievements)): ?>
-                        <div style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 18px;">
-                            <h4 style="font-family: var(--font-mono); font-size: var(--font-size-sm); color: var(--accent-amber); margin: 0 0 12px 0;">
-                                // HONORS &amp; ACADEMIC RECOGNITION
-                            </h4>
-                            <div class="affiliation-list">
-                                <?php foreach ($achievements as $ach): ?>
-                                <div class="affiliation-item">
-                                    <div class="affiliation-bullet" style="border-color: var(--accent-amber);"></div>
-                                    <div class="affiliation-details">
-                                        <div class="affiliation-name"><?= e($ach['title']) ?> (<?= e($ach['year'] ?? '') ?>)</div>
-                                        <div class="affiliation-role"><?= e($ach['description']) ?></div>
-                                    </div>
-                                </div>
-                                <?php endforeach; ?>
-                            </div>
-                        </div>
+                            <?php endforeach; ?>
                         <?php endif; ?>
-                    </section>
+                    </div>
+                </section>
 
-                </div>
+                <!-- 3. TECHNICAL SKILLS (Non-Card Open Directory Grid) -->
+                <section id="skills" class="content-section console-section" data-section-name="Skills">
+                    <div class="console-section-head">
+                        <div>
+                            <h2 class="console-section-title">Technical Skills &amp; Tooling</h2>
+                            <p class="console-section-sub">Languages, infrastructure platforms, and operational tooling used across projects and homelabs.</p>
+                        </div>
+                        <span class="console-count-pill"><span class="status-dot"></span>Active Stack</span>
+                    </div>
+
+                    <div class="console-skills-grid">
+                        <?php if (empty($skillsGrouped)): ?>
+                            <div>
+                                <h3 class="console-skill-group-title">Programming &amp; Scripting</h3>
+                                <div class="skills-badge-list">
+                                    <span class="skill-badge">HTML5</span>
+                                    <span class="skill-badge">CSS3 / Grid</span>
+                                    <span class="skill-badge">JavaScript (ES6+)</span>
+                                    <span class="skill-badge">PHP 8.2+</span>
+                                    <span class="skill-badge">Python</span>
+                                    <span class="skill-badge">C++</span>
+                                    <span class="skill-badge">MySQL / MariaDB</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="console-skill-group-title">Systems &amp; Virtualization</h3>
+                                <div class="skills-badge-list">
+                                    <span class="skill-badge">Debian / Ubuntu Linux</span>
+                                    <span class="skill-badge">Proxmox VE</span>
+                                    <span class="skill-badge">Docker Containers</span>
+                                    <span class="skill-badge">Tailscale Mesh</span>
+                                    <span class="skill-badge">DNS &amp; Routing</span>
+                                    <span class="skill-badge">Hardware Diagnostics</span>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($skillsGrouped as $category => $skillList): ?>
+                            <div>
+                                <h3 class="console-skill-group-title"><?= e($category) ?></h3>
+                                <div class="skills-badge-list">
+                                    <?php foreach ($skillList as $sk): ?>
+                                        <span class="skill-badge"><?= e($sk['name']) ?></span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </section>
+
+                <!-- 4. EXPERIENCE & LEADERSHIP (Non-Card Hairline Rows) -->
+                <section id="experience" class="content-section console-section" data-section-name="Experience and Affiliations">
+                    <div class="console-section-head">
+                        <div>
+                            <h2 class="console-section-title">Experience, Leadership &amp; Affiliations</h2>
+                            <p class="console-section-sub">Organizational roles, student leadership, and engineering memberships.</p>
+                        </div>
+                        <span class="console-count-pill"><?= count($experiences ?? []) ?: 4 ?> roles</span>
+                    </div>
+
+                    <div class="console-list">
+                        <?php if (empty($experiences)): ?>
+                            <div class="console-row console-row-2col">
+                                <div>
+                                    <div class="console-row-title">Alliance of Computer Engineering and Computer Science Students</div>
+                                    <div class="console-row-sub">Academic Organization, Secretary</div>
+                                </div>
+                                <div class="console-row-meta">Active</div>
+                            </div>
+                            <div class="console-row console-row-2col">
+                                <div>
+                                    <div class="console-row-title">National Youth Movement for the West Philippine Sea</div>
+                                    <div class="console-row-sub">Laguna Chapter Chairperson</div>
+                                </div>
+                                <div class="console-row-meta">Leadership</div>
+                            </div>
+                            <div class="console-row console-row-2col">
+                                <div>
+                                    <div class="console-row-title">FPJ Youth</div>
+                                    <div class="console-row-sub">Director for Communications and Publications</div>
+                                </div>
+                                <div class="console-row-meta">Leadership</div>
+                            </div>
+                            <div class="console-row console-row-2col">
+                                <div>
+                                    <div class="console-row-title">International Association of Engineers (IAENG)</div>
+                                    <div class="console-row-sub">Professional Organization Member</div>
+                                </div>
+                                <div class="console-row-meta">Member</div>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($experiences as $exp):
+                                $expOrg = trim((string)($exp['organization'] ?? $exp['company'] ?? ''));
+                                $expRole = trim((string)($exp['title'] ?? $exp['role_title'] ?? $exp['position'] ?? ''));
+                                $expPeriod = trim((string)($exp['period'] ?? (($exp['period_start'] ?? '') . (!empty($exp['period_end']) ? ' – ' . $exp['period_end'] : (!empty($exp['period_start']) ? ' – Present' : '')))));
+                                $expDesc = trim((string)($exp['description'] ?? ''));
+                            ?>
+                            <div class="console-row">
+                                <div>
+                                    <div class="console-row-title"><?= e($expOrg ?: $expRole) ?></div>
+                                    <?php if ($expOrg !== '' && $expRole !== ''): ?>
+                                        <div class="console-row-sub" style="color: var(--orange); font-weight: 500;"><?= e($expRole) ?></div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="console-row-sub"><?= e($expDesc) ?></div>
+                                <div class="console-row-meta"><?= e($expPeriod) ?></div>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </section>
+
+                <!-- 5. CERTIFICATIONS (Purposeful Cards) & HONORS (Non-Card Rows) -->
+                <section id="certifications" class="content-section console-section" data-section-name="Certifications and Achievements">
+                    <div class="console-section-head">
+                        <div>
+                            <h2 class="console-section-title">Certifications &amp; Credentials</h2>
+                            <p class="console-section-sub">Verified professional certifications and academic honors.</p>
+                        </div>
+                        <span class="console-count-pill"><span class="status-dot"></span>Verified</span>
+                    </div>
+
+                    <div class="console-cards-2">
+                        <?php if (empty($certifications)): ?>
+                            <div class="console-card">
+                                <div class="console-row-title">Certified Six Sigma White Belt</div>
+                                <div class="console-row-sub">Continuous Quality Improvement &amp; Process Optimization</div>
+                            </div>
+                            <div class="console-card">
+                                <div class="console-row-title">EF SET English Certificate &mdash; C1 Advanced</div>
+                                <div class="console-row-sub">Proficient Professional Technical Communication</div>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($certifications as $cert):
+                                $certDesc = trim((string)($cert['credential_summary'] ?? $cert['description'] ?? ''));
+                                $certDate = trim((string)($cert['issue_date'] ?? ''));
+                            ?>
+                            <div class="console-card">
+                                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px;">
+                                    <div class="console-row-title"><?= e($cert['title']) ?></div>
+                                    <?php if ($certDate !== ''): ?>
+                                        <span class="console-row-meta"><?= e($certDate) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <?php if (!empty($cert['issuer'])): ?>
+                                    <div class="console-row-sub" style="color: var(--orange); font-weight: 500;"><?= e($cert['issuer']) ?></div>
+                                <?php endif; ?>
+                                <?php if ($certDesc !== ''): ?>
+                                    <div class="console-row-sub"><?= e($certDesc) ?></div>
+                                <?php endif; ?>
+                                <?php if (!empty($cert['credential_url'])): ?>
+                                    <div style="margin-top: 10px;">
+                                        <a href="<?= e($cert['credential_url']) ?>" target="_blank" rel="noopener noreferrer" class="console-row-link">Verify credential &nearr;</a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if (!empty($achievements)): ?>
+                    <div style="margin-top: 32px;">
+                        <h3 class="console-section-title" style="font-size: 1rem; margin-bottom: 12px;">Honors &amp; Academic Recognition</h3>
+                        <div class="console-list">
+                            <?php foreach ($achievements as $ach):
+                                $achDate = trim((string)($ach['award_date'] ?? $ach['year'] ?? ''));
+                            ?>
+                            <div class="console-row console-row-2col">
+                                <div>
+                                    <div class="console-row-title"><?= e($ach['title']) ?></div>
+                                    <div class="console-row-sub"><?= e($ach['description']) ?></div>
+                                </div>
+                                <?php if ($achDate !== ''): ?>
+                                    <div class="console-row-meta"><?= e($achDate) ?></div>
+                                <?php endif; ?>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+                </section>
             </div>
         </div>
-        <!-- Website Footer Component -->
         <?php require __DIR__ . '/partials/footer.php'; ?>
     </main>
 

@@ -39,7 +39,7 @@ final class Database
 
         $options = $config['options'] ?? [];
         if (!isset($options[PDO::ATTR_TIMEOUT])) {
-            $options[PDO::ATTR_TIMEOUT] = 3;
+            $options[PDO::ATTR_TIMEOUT] = 2;
         }
 
         $lastException = null;

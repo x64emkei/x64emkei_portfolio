@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Honors &amp; Achievements</h1>
+        <p class="admin-page-subtitle">Log academic distinctions, competition awards, and leadership recognitions.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Achievement Form -->
     <div class="admin-card">

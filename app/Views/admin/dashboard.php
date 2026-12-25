@@ -1,121 +1,146 @@
-<div style="margin-bottom: 28px;">
-    <h1 style="color: var(--admin-cyan); margin: 0 0 6px 0; font-size: 1.4rem;">DASHBOARD</h1>
-    <p style="color: #64748b; margin: 0; font-size: 0.85rem;">Overview of your content, messages, projects, and site activity.</p>
-</div>
-
-<!-- Site statistics -->
-<div class="layout-auto-grid" style="gap: 18px; margin-bottom: 30px;">
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// PROJECTS</div>
-        <div style="font-size: 2rem; font-weight: 700; color: var(--admin-cyan);"><?= e((string)$stats['total_projects']) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            <?= e((string)$stats['published_projects']) ?> Published &bull; <?= e((string)$stats['draft_projects']) ?> Drafts
-        </div>
-    </div>
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// UNREAD MESSAGES</div>
-        <div style="font-size: 2rem; font-weight: 700; color: var(--admin-magenta);"><?= e((string)$stats['unread_messages']) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            <?= e((string)$stats['total_messages']) ?> Total Messages
-        </div>
-    </div>
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// SKILLS</div>
-        <div style="font-size: 2rem; font-weight: 700; color: var(--admin-green);"><?= e((string)$stats['total_skills']) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            Across Languages, Frameworks & Infrastructure
-        </div>
-    </div>
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// HARDWARE DEVICES</div>
-        <div style="font-size: 2rem; font-weight: 700; color: var(--admin-amber);"><?= e((string)$stats['total_hardware']) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            Devices in the hardware archive
-        </div>
-    </div>
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// RECOGNITIONS & AWARDS</div>
-                    <div style="font-size: 2rem; font-weight: 700; color: #FF5252;"><?= e((string)($stats['total_achievements'] ?? 0)) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            Academic & Industry Honors
-        </div>
-    </div>
-    <div class="admin-card" style="margin-bottom: 0;">
-        <div class="form-label">// SITE SECTIONS</div>
-        <div style="font-size: 2rem; font-weight: 700; color: #a855f7;"><?= e((string)($stats['total_sections'] ?? 0)) ?></div>
-        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;">
-            Configurable homepage sections
-        </div>
-    </div>
-</div>
-
-<!-- Database sync -->
-<div class="admin-card" style="border-left: 3px solid var(--admin-cyan); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+<!-- NON-CARD: Open Console Header -->
+<header class="admin-page-header">
     <div>
-        <h3 style="color: var(--admin-cyan); margin: 0 0 4px 0; font-size: 0.95rem;">// DATABASE SYNC</h3>
-        <p style="color: #94a3b8; margin: 0; font-size: 0.8rem;">Update the database with the current projects, hardware, skills, education, and services in your portfolio.</p>
+        <h1 class="admin-page-title">Dashboard</h1>
+        <p class="admin-page-subtitle">Overview of portfolio content, unread messages, storage usage, and recent operator activity.</p>
     </div>
-    <form method="POST" action="<?= e(url('admin/database/sync')) ?>" onsubmit="return confirm('Synchronize database with portfolio archives?');">
+    <div class="admin-page-actions">
+        <a href="<?= e(url('admin/projects/create')) ?>" class="btn-admin btn-admin-primary">+ New project</a>
+        <a href="<?= e(url('admin/articles/create')) ?>" class="btn-admin btn-admin-outline">+ New article</a>
+    </div>
+</header>
+
+<!-- CARDS: Compact 3x2 KPI Summary Grid -->
+<div class="admin-kpi-grid">
+    <a href="<?= e(url('admin/projects')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Projects</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= e((string)($stats['total_projects'] ?? 0)) ?></div>
+        <div class="admin-kpi-meta"><?= e((string)($stats['published_projects'] ?? 0)) ?> published &bull; <?= e((string)($stats['draft_projects'] ?? 0)) ?> drafts</div>
+    </a>
+
+    <a href="<?= e(url('admin/messages')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Unread Messages</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= e((string)($stats['unread_messages'] ?? 0)) ?></div>
+        <div class="admin-kpi-meta"><?= e((string)($stats['total_messages'] ?? 0)) ?> total inquiries</div>
+    </a>
+
+    <a href="<?= e(url('admin/skills')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Skills Matrix</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= e((string)($stats['total_skills'] ?? 0)) ?></div>
+        <div class="admin-kpi-meta">Languages &amp; infrastructure</div>
+    </a>
+
+    <a href="<?= e(url('admin/hardware')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Hardware Archive</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= e((string)($stats['total_hardware'] ?? 0)) ?></div>
+        <div class="admin-kpi-meta">Lab nodes &amp; vintage systems</div>
+    </a>
+
+    <a href="<?= e(url('admin/achievements')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Recognitions</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= e((string)($stats['total_achievements'] ?? 0)) ?></div>
+        <div class="admin-kpi-meta">Academic &amp; professional honors</div>
+    </a>
+
+    <a href="<?= e(url('admin/media')) ?>" class="admin-kpi-card">
+        <div class="admin-kpi-top">
+            <span class="admin-kpi-label">Media &amp; Runtime</span>
+            <span class="admin-kpi-arrow">&rarr;</span>
+        </div>
+        <div class="admin-kpi-value"><?= round(((int)($stats['storage_bytes'] ?? 0)) / 1048576, 1) ?> MB</div>
+        <div class="admin-kpi-meta">PHP <?= e((string)($stats['php_version'] ?? PHP_VERSION)) ?> &bull; <?= e((string)($stats['total_sections'] ?? 0)) ?> sections</div>
+    </a>
+</div>
+
+<!-- CARD: Database Sync Action Callout -->
+<div class="admin-card admin-sync-banner">
+    <div>
+        <h2 class="admin-card-title" style="margin-bottom: 3px;">Portfolio Dataset Synchronization</h2>
+        <p class="admin-card-subtitle">Run migrations and refresh seeded records across projects, hardware, skills, education, and services.</p>
+    </div>
+    <form method="POST" action="<?= e(url('admin/database/sync')) ?>" onsubmit="return confirm('Synchronize database with portfolio archives?');" style="margin: 0;">
         <?= csrf_field() ?>
-        <button type="submit" class="btn-admin btn-admin-primary" style="font-size: 0.78rem; padding: 7px 16px;">
-            &#x21bb; SYNC DATABASE
-        </button>
+        <button type="submit" class="btn-admin btn-admin-outline">&#x21bb; Sync database</button>
     </form>
 </div>
 
-<!-- Two Column Info Grid -->
-<div class="layout-form-grid" style="gap: 24px;">
-    <!-- Recent messages -->
-    <div class="admin-card">
-        <div class="admin-card-header">
-            <h3 class="admin-card-title">&#9993; Recent Messages</h3>
-            <a href="<?= e(url('admin/messages')) ?>" class="btn-admin btn-admin-outline" style="font-size: 0.72rem; padding: 4px 10px;">VIEW ALL</a>
+<!-- NON-CARD: Open Two-Column Operational Feed (Hairline Table + Hairline Timeline) -->
+<div class="admin-dashboard-grid">
+    <!-- Recent Messages (Open Table on Canvas) -->
+    <section class="admin-section">
+        <div class="admin-section-head">
+            <h2 class="admin-section-title">Recent Messages</h2>
+            <a href="<?= e(url('admin/messages')) ?>" class="btn-admin btn-admin-outline btn-admin-sm">Open inbox</a>
         </div>
         <?php if (empty($recentMessages)): ?>
-            <p style="color: #64748b; font-size: 0.85rem; font-style: italic;">No messages recorded yet.</p>
+            <p class="admin-card-subtitle" style="padding: 16px 0; border-top: 1px solid var(--admin-border);">No contact inquiries recorded yet.</p>
         <?php else: ?>
-            <table class="admin-table">
+            <table class="admin-table admin-table-compact">
                 <thead>
                     <tr>
-                        <th>SENDER</th>
-                        <th>SUBJECT</th>
-                        <th>TIME</th>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th>Received</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($recentMessages as $msg): ?>
                         <tr>
                             <td>
-                                <b><?= e($msg['sender_name']) ?></b><br>
-                                <span style="font-size: 0.75rem; color: #64748b;"><?= e($msg['sender_email']) ?></span>
+                                <strong style="color: var(--admin-text);"><?= e($msg['sender_name']) ?></strong><br>
+                                <span style="font-size: 0.78rem; color: var(--admin-text-muted);"><?= e($msg['sender_email']) ?></span>
                             </td>
-                            <td><?= e($msg['subject']) ?></td>
-                            <td style="font-size: 0.75rem; color: #64748b;"><?= e(date('M d, H:i', strtotime($msg['created_at']))) ?></td>
+                            <td>
+                                <?php if (empty($msg['is_read'])): ?>
+                                    <span class="status-pill status-danger" style="margin-right: 6px;">New</span>
+                                <?php endif; ?>
+                                <?= e($msg['subject']) ?>
+                            </td>
+                            <td style="font-family: var(--admin-font-mono); font-size: 0.74rem; color: var(--admin-text-muted); white-space: nowrap;">
+                                <?= e(date('M d, H:i', strtotime($msg['created_at']))) ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         <?php endif; ?>
-    </div>
+    </section>
 
-    <!-- Activity log -->
-    <div class="admin-card">
-        <div class="admin-card-header">
-            <h3 class="admin-card-title">&#9881; Activity Log</h3>
+    <!-- Activity Log (Open Hairline List on Canvas) -->
+    <section class="admin-section">
+        <div class="admin-section-head">
+            <h2 class="admin-section-title">Activity Log</h2>
+            <a href="<?= e(url('admin/system')) ?>" class="btn-admin btn-admin-outline btn-admin-sm">System health</a>
         </div>
         <?php if (empty($recentActivity)): ?>
-            <p style="color: #64748b; font-size: 0.85rem; font-style: italic;">No administrative operations logged.</p>
+            <p class="admin-card-subtitle" style="padding: 16px 0; border-top: 1px solid var(--admin-border);">No administrative operations logged yet.</p>
         <?php else: ?>
-            <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="admin-timeline">
                 <?php foreach ($recentActivity as $log): ?>
-                    <div style="border-left: 2px solid var(--admin-cyan); padding-left: 12px;">
-                        <div style="font-size: 0.82rem; color: #f8fafc; font-weight: 600;">
-                            <?= e($log['action']) ?> &bull; <span style="font-size: 0.75rem; color: #64748b;"><?= e(date('M d, H:i:s', strtotime($log['created_at']))) ?></span>
+                    <div class="admin-timeline-item">
+                        <div class="admin-timeline-head">
+                            <span class="admin-timeline-action"><?= e($log['action']) ?></span>
+                            <span class="admin-timeline-time"><?= e(date('M d, H:i', strtotime($log['created_at']))) ?></span>
                         </div>
-                        <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 2px;"><?= e($log['description']) ?></div>
+                        <div class="admin-timeline-desc"><?= e($log['description']) ?></div>
                     </div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-    </div>
+    </section>
 </div>

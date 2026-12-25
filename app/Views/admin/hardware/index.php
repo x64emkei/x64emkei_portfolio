@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Hardware Lab Archive</h1>
+        <p class="admin-page-subtitle">Document vintage computing restorations, homelab servers, specifications, and lab logs.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Hardware Form -->
     <div class="admin-card">

@@ -1,6 +1,17 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Identity</div>
+        <h1 class="admin-page-title">Profile &amp; Biography</h1>
+        <p class="admin-page-subtitle">Update public display name, headline, bio copy, availability status, and profile image.</p>
+    </div>
+    <div class="admin-page-actions">
+        <a href="<?= e(url('/about')) ?>" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-outline">View About Page &nearr;</a>
+    </div>
+</div>
+
 <div class="admin-card">
     <div class="admin-card-header">
-        <h3 class="admin-card-title">&#9881; Edit Identity & Profile Telemetry</h3>
+        <h3 class="admin-card-title">Edit Identity &amp; Profile</h3>
     </div>
 
     <form action="<?= e(url('admin/profile')) ?>" method="POST" enctype="multipart/form-data">

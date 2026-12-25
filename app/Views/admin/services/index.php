@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Engineering Services</h1>
+        <p class="admin-page-subtitle">Manage consulting specialties, technical offerings, and display ordering.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Service Form -->
     <div class="admin-card">

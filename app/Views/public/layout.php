@@ -76,6 +76,12 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
                                 <?= e($profile['bio_short'] ?? "Building resilient software architectures, deploying virtualized server homelabs, and experimenting across the boundary of modern edge systems and vintage computing hardware.") ?>
                             </p>
 
+                            <div class="hero-cmd-bar" aria-label="System Status Readout">
+                                <span class="cmd-prompt">&gt; x64emkei@homelab:~$</span>
+                                <span class="cmd-text">status --cluster --tailnet</span>
+                                <span class="cmd-status"><span class="cmd-dot" aria-hidden="true"></span>ONLINE</span>
+                            </div>
+
                             <div class="hero-actions">
                                 <a href="#portfolio" class="btn btn-primary nav-trigger" data-target="portfolio">
                                     <span>Explore Portfolio</span>
@@ -132,18 +138,16 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
                             </div>
                         </div>
 
-                        <!-- Right Column: Hero Image Panel (Clip-Path Wipe Reveal) -->
+                        <!-- Right Column: Frameless Hero Portrait -->
                         <div class="hero-image-panel hero-photo-container" id="heroImagePanel">
                             <div class="hero-image-wrapper hero-photo-wrapper">
-                                <img src="images/me.png" 
+                                <img src="<?= e(asset('images/me.png')) ?>" 
                                      alt="Portrait of Michael Benedict Ordenes — Computer Science student, systems architect, and software developer in front of custom hardware homelab" 
                                      class="hero-image hero-photo" 
                                      id="heroImage" 
-                                     loading="eager">
-                                <div class="hero-panel-hud" aria-hidden="true">
-                                    <span class="hud-pip"></span>
-                                    <span class="hud-text">PROFILE // x64emkei</span>
-                                </div>
+                                     loading="eager"
+                                     fetchpriority="high"
+                                     decoding="async">
                             </div>
                         </div>
                     </div>
@@ -175,7 +179,7 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
                                         </div>
                                     </div>
                                     <h3 class="bento-heading"><?= e($profile['tagline'] ?: "Curious mind passionate about systems, code, and hardware.") ?></h3>
-                                    <div class="about-text" style="line-height: 1.7; color: #cbd5e1;">
+                                    <div class="about-text">
                                         <?= nl2br(e($profile['bio_full'] ?: $profile['bio_short'])) ?>
                                     </div>
                                 </div>
@@ -313,14 +317,18 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
 
                         <div class="affiliation-list">
                             <?php if (!empty($experiences)): ?>
-                                <?php foreach ($experiences as $exp): ?>
+                                <?php foreach ($experiences as $exp):
+                                    $expOrg = (string)($exp['organization'] ?? $exp['company'] ?? '');
+                                    $expRole = (string)($exp['title'] ?? $exp['role_title'] ?? $exp['position'] ?? '');
+                                    $expPeriod = (string)($exp['period'] ?? trim(($exp['period_start'] ?? '') . (!empty($exp['period_end']) ? ' – ' . $exp['period_end'] : (!empty($exp['period_start']) ? ' – Present' : ''))));
+                                ?>
                                 <div class="affiliation-item">
                                     <div class="affiliation-bullet"></div>
                                     <div class="affiliation-details">
-                                        <div class="affiliation-name"><?= e($exp['organization']) ?></div>
-                                        <div class="affiliation-role"><?= e($exp['role_title']) ?> &bull; <span style="color: var(--color-cyan);"><?= e($exp['period']) ?></span></div>
+                                        <div class="affiliation-name"><?= e($expOrg ?: $expRole) ?></div>
+                                        <div class="affiliation-role"><?= e($expRole) ?><?php if ($expPeriod !== ''): ?> &bull; <span style="color: var(--color-cyan);"><?= e($expPeriod) ?></span><?php endif; ?></div>
                                         <?php if (!empty($exp['description'])): ?>
-                                            <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;"><?= nl2br(e($exp['description'])) ?></div>
+                                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;"><?= nl2br(e($exp['description'])) ?></div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -339,12 +347,12 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
                         <h3 class="bento-heading"><?= e($secHelper->getSection('achievements')['title'] ?? 'Honors & Distinctions') ?></h3>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px;">
                             <?php foreach ($achievements as $ach): ?>
-                            <div class="edu-cert-card" style="background: rgba(14, 18, 26, 0.7); padding: 14px; border: 1px solid var(--border); border-radius: 6px;">
+                            <div class="edu-cert-card surface-inset-card">
                                 <span class="edu-cert-bullet"></span>
                                 <div class="edu-cert-info">
-                                    <span class="edu-cert-name" style="font-size: 0.9rem; color: #f8fafc;"><?= e($ach['title']) ?></span>
+                                    <span class="edu-cert-name" style="font-size: 0.9rem; color: var(--text-primary);"><?= e($ach['title']) ?></span>
                                     <span class="edu-cert-desc" style="color: var(--primary); font-size: 0.75rem; display: block; margin: 3px 0;"><?= e($ach['issuer']) ?> &bull; <?= e($ach['award_date']) ?></span>
-                                    <p style="font-size: 0.78rem; color: #94a3b8; margin: 4px 0 0 0;"><?= e($ach['description']) ?></p>
+                                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 4px 0 0 0;"><?= e($ach['description']) ?></p>
                                     <?php if (!empty($ach['verification_url'])): ?>
                                         <a href="<?= e($ach['verification_url']) ?>" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-size: 0.72rem; text-decoration: underline; margin-top: 4px; display: inline-block;">[VERIFY &nearr;]</a>
                                     <?php endif; ?>
@@ -372,19 +380,28 @@ $manifestoTitle = (string)($manifestoArticle['title'] ?? 'AI Principles');
 
                         <div class="retro-machine-grid">
                             <?php if (!empty($hardwareNodes)): ?>
-                                <?php foreach ($hardwareNodes as $idx => $node): ?>
+                                <?php foreach ($hardwareNodes as $idx => $node):
+                                    $hwCode = trim((string)($node['node_id'] ?? '')) ?: ('DEVICE ' . sprintf('%02d', $idx + 1));
+                                    $hwName = trim((string)($node['title'] ?? $node['name'] ?? 'Hardware Node'));
+                                    $hwSub = trim((string)($node['subtitle'] ?? $node['architecture'] ?? 'Hardware'));
+                                    $hwDesc = trim((string)($node['diagnostics_log'] ?? $node['specs'] ?? $node['description'] ?? ''));
+                                    $hwStatus = trim((string)($node['tag'] ?? $node['operational_status'] ?? 'Operational'));
+                                    $hwOem = trim((string)($node['oem'] ?? $node['category'] ?? 'Hardware Lab'));
+                                ?>
                                     <div class="retro-machine-card">
                                         <div class="retro-card-top">
-                                            <span class="retro-sys-id">DEVICE <?= sprintf('%02d', $idx + 1) ?></span>
-                                            <span class="retro-form-tag"><?= e($node['architecture'] ?? 'Hardware') ?></span>
+                                            <span class="retro-sys-id"><?= e($hwCode) ?></span>
+                                            <span class="retro-form-tag"><?= e($hwSub) ?></span>
                                         </div>
                                         <div class="retro-machine-content">
-                                            <div class="retro-machine-name"><?= e($node['name'] ?? '') ?></div>
-                                            <div class="retro-machine-desc"><?= e($node['specs'] ?? $node['description'] ?? '') ?></div>
+                                            <div class="retro-machine-name"><?= e($hwName) ?></div>
+                                            <?php if ($hwDesc !== ''): ?>
+                                                <div class="retro-machine-desc"><?= e($hwDesc) ?></div>
+                                            <?php endif; ?>
                                         </div>
                                         <div class="retro-status-bar">
-                                            <span class="retro-status-active"><span class="retro-status-dot"></span><?= e($node['operational_status'] ?? '') ?></span>
-                                            <span class="retro-oem-tag"><?= e($node['category'] ?? '') ?></span>
+                                            <span class="retro-status-active"><span class="retro-status-dot"></span><?= e($hwStatus) ?></span>
+                                            <span class="retro-oem-tag"><?= e($hwOem) ?></span>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
@@ -921,7 +938,7 @@ $cppProjects = array_filter($displayProjects, fn($p) => stripos($p['category'] ?
                             </div>
 
                             <div class="contact-card-photo-pane">
-                                <img src="images/me_3.jpg" alt="Michael Benedict Ordenes" class="contact-flush-photo">
+                                <img src="<?= e(asset('images/me_3.jpg')) ?>" alt="Michael Benedict Ordenes" class="contact-flush-photo" loading="lazy" decoding="async">
                                 <div class="contact-photo-telemetry">
                                     <span class="tag-pulse"></span>
                                     <span class="contact-photo-label">x64emkei // TERMINAL READY</span>
@@ -1010,10 +1027,9 @@ $cppProjects = array_filter($displayProjects, fn($p) => stripos($p['category'] ?
                     </div>
                 </div>
             </section>
-
-            <!-- UNIFIED PROFESSIONAL FOOTER -->
-            <?php require __DIR__ . '/partials/footer.php'; ?>
         </div>
+        <!-- UNIFIED PROFESSIONAL FOOTER -->
+        <?php require __DIR__ . '/partials/footer.php'; ?>
     </main>
 
     <!-- Toast Notification Component -->

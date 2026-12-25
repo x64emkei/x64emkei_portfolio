@@ -186,7 +186,7 @@ class JournalController
             $article = self::getManifestoFallback();
         }
 
-        if (!$article || (($article['status'] ?? 'published') !== 'published' && !isset($_SESSION['user_id']))) {
+        if (!$article || (($article['status'] ?? 'published') !== 'published' && !\App\Services\AuthService::check())) {
             throw new HttpException(404, "Transmission '{$slug}' could not be located in journal archives.");
         }
 

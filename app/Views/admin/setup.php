@@ -3,150 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SYS.INIT // Primary Administrator Setup</title>
-    <link rel="stylesheet" href="<?= asset('style.css') ?>">
+    <title>Initial Setup // x64emkei.dev CMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #07090e;
-            color: #f8fafc;
-            font-family: 'JetBrains Mono', monospace;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 16px;
-            box-sizing: border-box;
-            background-image: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
-        }
-        .setup-box {
-            background: var(--glass-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--card-radius-lg);
-            padding: 36px;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: var(--glass-shadow);
-            box-sizing: border-box;
-        }
-        .setup-header {
-            text-align: center;
-            margin-bottom: 28px;
-        }
-        .setup-header h1 {
-            font-size: 1.3rem;
-            margin: 0 0 8px 0;
-            letter-spacing: 2px;
-            color: #10b981;
-        }
-        .setup-header p {
-            color: #94a3b8;
-            font-size: 0.82rem;
-            margin: 0;
-        }
-        .form-group {
-            margin-bottom: 18px;
-        }
-        label {
-            display: block;
-            font-size: 0.78rem;
-            color: #94a3b8;
-            margin-bottom: 6px;
-            letter-spacing: 0.5px;
-        }
-        input {
-            width: 100%;
-            padding: 12px 14px;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.9rem;
-            border-radius: var(--card-radius-sm);
-            box-sizing: border-box;
-        }
-        input:focus {
-            outline: none;
-            border-color: #10b981;
-            box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
-        }
-        .btn-submit {
-            width: 100%;
-            padding: 13px;
-            background: #10b981;
-            border: none;
-            color: #07090e;
-            font-family: inherit;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            cursor: pointer;
-            border-radius: 4px;
-            margin-top: 10px;
-            transition: all 0.2s;
-        }
-        .btn-submit:hover {
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
-            transform: translateY(-1px);
-        }
-        .alert {
-            background: rgba(255, 51, 102, 0.1);
-            border: 1px solid #ff3366;
-            color: #ff6b8b;
-            padding: 10px 14px;
-            font-size: 0.8rem;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-        @media (max-width: 560px) {
-            .setup-box {
-                padding: 24px 20px;
-            }
-            input {
-                font-size: 16px;
-            }
-            .btn-submit {
-                min-height: 44px;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= asset('admin.css') ?>">
 </head>
-<body>
-    <div class="setup-box">
-        <div class="setup-header">
-            <h1>INITIAL SETUP</h1>
-            <p>Configure the initial primary administrator account for this installation. No default credentials are pre-packaged.</p>
-        </div>
+<body class="admin-auth-body">
+    <main class="admin-auth-shell" role="main" style="border-top-color: var(--admin-green);">
+        <!-- Left Setup Telemetry Panel -->
+        <section class="admin-auth-aside" aria-label="Setup Overview">
+            <div>
+                <div class="admin-telemetry-badge">
+                    <span class="admin-dot"></span>
+                    <span>SYS.INIT // FIRST BOOT</span>
+                </div>
+                <div class="admin-auth-brand">x64emkei<span style="color: var(--admin-primary);">.</span>dev Setup</div>
+                <p class="admin-auth-copy">
+                    Provision the initial Super Administrator account for this installation. No default credentials are pre-packaged in production builds.
+                </p>
+            </div>
 
-        <?php if (has_flash('error')): ?>
-            <div class="alert"><?= e(flash('error')) ?></div>
-        <?php endif; ?>
+            <div class="admin-auth-specs">
+                <div class="admin-auth-spec-row">
+                    <span>ASSIGNED ROLE</span>
+                    <span class="admin-auth-spec-val" style="color: var(--admin-green);">SUPERADMIN</span>
+                </div>
+                <div class="admin-auth-spec-row">
+                    <span>PASSWORD HASH</span>
+                    <span class="admin-auth-spec-val">Argon2id / Bcrypt</span>
+                </div>
+                <div class="admin-auth-spec-row">
+                    <span>MIN LENGTH</span>
+                    <span class="admin-auth-spec-val">8+ Characters</span>
+                </div>
+            </div>
+        </section>
 
-        <form action="<?= e(url('admin/setup')) ?>" method="POST" autocomplete="off">
-            <?= csrf_field() ?>
-            <div class="form-group">
-                <label for="username">// USERNAME</label>
-                <input type="text" id="username" name="username" autocomplete="off" required autofocus>
+        <!-- Right Setup Form Panel -->
+        <section class="admin-auth-panel" aria-label="Administrator Provisioning">
+            <div class="admin-page-eyebrow" style="color: var(--admin-green);">Initial Provisioning</div>
+            <h1>Create Primary Administrator</h1>
+            <p class="auth-sub">Configure the root operator account to unlock the CMS Control Deck.</p>
+
+            <?php if (has_flash('error')): ?>
+                <div class="admin-alert admin-alert-error" role="alert">
+                    <span>&#9888;</span>
+                    <span><?= e(flash('error')) ?></span>
+                </div>
+            <?php endif; ?>
+
+            <form action="<?= e(url('admin/setup')) ?>" method="POST" autocomplete="off">
+                <?= csrf_field() ?>
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" autocomplete="off" required autofocus placeholder="e.g. x64emkei">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Notification Email</label>
+                    <input type="email" id="email" name="email" class="form-control" autocomplete="off" required placeholder="admin@x64emkei.dev">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Master Password (Min 8 chars)</label>
+                    <input type="password" id="password" name="password" class="form-control" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password_confirmation">Confirm Master Password</label>
+                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password" minlength="8" required>
+                </div>
+                <button type="submit" class="admin-auth-submit">Initialize Administrator &rarr;</button>
+            </form>
+
+            <div class="admin-auth-back">
+                <a href="<?= e(url('/')) ?>">&larr; Return to Public Portfolio</a>
             </div>
-            <div class="form-group">
-                <label for="email">// NOTIFICATION EMAIL</label>
-                <input type="email" id="email" name="email" autocomplete="off" required>
-            </div>
-            <div class="form-group">
-                <label for="password">// MASTER PASSCODE (MINIMUM 8 CHARACTERS)</label>
-                <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
-            </div>
-            <div class="form-group">
-                <label for="password_confirmation">// CONFIRM MASTER PASSCODE</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password" minlength="8" required>
-            </div>
-            <button type="submit" class="btn-submit">INITIALIZE ADMINISTRATOR &rarr;</button>
-        </form>
-    </div>
+        </section>
+    </main>
 </body>
 </html>

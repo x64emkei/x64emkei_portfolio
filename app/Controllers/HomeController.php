@@ -21,8 +21,11 @@ use App\Services\HttpException;
 
 class HomeController
 {
-    private function getCommonData(): array
+    private function getCommonData(array $include = []): array
     {
+        $loadAll = empty($include);
+        $needs = static fn(string $key): bool => $loadAll || in_array($key, $include, true);
+
         $defaultProfile = [
             'full_name' => 'Michael Benedict Ordenes',
             'title' => 'Computer Science Student, IT Enthusiast & Developer',
@@ -38,19 +41,34 @@ class HomeController
         ];
 
         try { $profile = Profile::get() ?: $defaultProfile; } catch (\Throwable) { $profile = $defaultProfile; }
-        try { $projects = Project::getPublished(); } catch (\Throwable) { $projects = []; }
-        try { $hardwareNodes = HardwareNode::getPublished(); } catch (\Throwable) { $hardwareNodes = []; }
-        try { $skillsGrouped = Skill::getPublishedGrouped(); } catch (\Throwable) { $skillsGrouped = []; }
-        try { $experiences = Experience::getPublished(); } catch (\Throwable) { $experiences = []; }
-        try { $education = Education::getPublished(); } catch (\Throwable) { $education = []; }
-        try { $certifications = Certification::getPublished(); } catch (\Throwable) { $certifications = []; }
-        try { $achievements = Achievement::getPublished(); } catch (\Throwable) { $achievements = []; }
-        try { $services = Service::getPublished(); } catch (\Throwable) { $services = []; }
-        try { $socialLinks = SocialLink::getPublished(); } catch (\Throwable) { $socialLinks = []; }
+        $projects = [];
+        $hardwareNodes = [];
+        $skillsGrouped = [];
+        $experiences = [];
+        $education = [];
+        $certifications = [];
+        $achievements = [];
+        $services = [];
+        $socialLinks = [];
+        $latestArticles = [];
+
+        if ($needs('projects')) { try { $projects = Project::getPublished(); } catch (\Throwable) { $projects = []; } }
+        if ($needs('hardwareNodes')) { try { $hardwareNodes = HardwareNode::getPublished(); } catch (\Throwable) { $hardwareNodes = []; } }
+        if ($needs('skillsGrouped')) { try { $skillsGrouped = Skill::getPublishedGrouped(); } catch (\Throwable) { $skillsGrouped = []; } }
+        if ($needs('experiences')) { try { $experiences = Experience::getPublished(); } catch (\Throwable) { $experiences = []; } }
+        if ($needs('education')) { try { $education = Education::getPublished(); } catch (\Throwable) { $education = []; } }
+        if ($needs('certifications')) { try { $certifications = Certification::getPublished(); } catch (\Throwable) { $certifications = []; } }
+        if ($needs('achievements')) { try { $achievements = Achievement::getPublished(); } catch (\Throwable) { $achievements = []; } }
+        if ($needs('services')) { try { $services = Service::getPublished(); } catch (\Throwable) { $services = []; } }
+        if ($needs('socialLinks')) { try { $socialLinks = SocialLink::getPublished(); } catch (\Throwable) { $socialLinks = []; } }
         try { $settings = SiteSetting::getAllKeyed(); } catch (\Throwable) { $settings = []; }
         try { $sections = PortfolioSection::allKeyed(); } catch (\Throwable) { $sections = []; }
-        try { $latestArticles = Article::getPublished(3); } catch (\Throwable) { $latestArticles = []; }
-        try { $manifestoArticle = Article::getManifesto() ?: JournalController::getManifestoFallback(); } catch (\Throwable) { $manifestoArticle = JournalController::getManifestoFallback(); }
+        if ($needs('latestArticles')) { try { $latestArticles = Article::getPublished(3); } catch (\Throwable) { $latestArticles = []; } }
+        if ($needs('manifesto')) {
+            try { $manifestoArticle = Article::getManifesto() ?: JournalController::getManifestoFallback(); } catch (\Throwable) { $manifestoArticle = JournalController::getManifestoFallback(); }
+        } else {
+            $manifestoArticle = JournalController::getManifestoFallback();
+        }
 
         $metaTitle = $settings['site_title'] ?? ($profile['full_name'] . ' | ' . $profile['title']);
         $metaDesc = $settings['meta_description'] ?? $profile['tagline'];
@@ -88,7 +106,7 @@ class HomeController
 
     public function about(?string $sub = null): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['skillsGrouped', 'experiences', 'education', 'certifications', 'achievements', 'manifesto']);
         $data['activeNav'] = 'about';
         $data['activeSub'] = $sub ?? 'biography';
         $renderer = new ViewRenderer();
@@ -122,7 +140,7 @@ class HomeController
 
     public function work(?string $sub = null): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['projects', 'hardwareNodes', 'services']);
         $data['activeNav'] = 'work';
         $data['activeSub'] = $sub ?? 'projects';
         $renderer = new ViewRenderer();
@@ -162,7 +180,7 @@ class HomeController
 
     public function contact(?string $sub = null): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['socialLinks']);
         $data['activeNav'] = 'contact';
         $data['activeSub'] = $sub ?? 'information';
         $renderer = new ViewRenderer();
@@ -199,7 +217,7 @@ class HomeController
 
     public function privacy(): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['socialLinks']);
         $data['activeNav'] = 'privacy';
         $data['legalType'] = 'privacy';
         $renderer = new ViewRenderer();
@@ -208,7 +226,7 @@ class HomeController
 
     public function terms(): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['socialLinks']);
         $data['activeNav'] = 'terms';
         $data['legalType'] = 'terms';
         $renderer = new ViewRenderer();
@@ -217,7 +235,7 @@ class HomeController
 
     public function accessibility(): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['socialLinks']);
         $data['activeNav'] = 'accessibility';
         $data['legalType'] = 'accessibility';
         $renderer = new ViewRenderer();
@@ -226,7 +244,7 @@ class HomeController
 
     public function sitemap(): void
     {
-        $data = $this->getCommonData();
+        $data = $this->getCommonData(['projects', 'latestArticles', 'socialLinks']);
         $data['activeNav'] = 'sitemap';
         $data['legalType'] = 'sitemap';
         $renderer = new ViewRenderer();

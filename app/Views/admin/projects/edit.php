@@ -2,10 +2,20 @@
 $featuresRaw = implode("\n", json_decode($project['features_json'] ?: '[]', true) ?: []);
 $techRaw = implode(", ", json_decode($project['technologies_json'] ?: '[]', true) ?: []);
 ?>
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio Catalog</div>
+        <h1 class="admin-page-title">Edit Project</h1>
+        <p class="admin-page-subtitle"><?= e($project['title']) ?></p>
+    </div>
+    <div class="admin-page-actions">
+        <a href="<?= e(url('admin/projects')) ?>" class="btn-admin btn-admin-outline">&larr; Back to Projects</a>
+    </div>
+</div>
+
 <div class="admin-card">
     <div class="admin-card-header">
-        <h3 class="admin-card-title">&#9998; Edit Project: <?= e($project['title']) ?></h3>
-        <a href="<?= e(url('admin/projects')) ?>" class="btn-admin btn-admin-outline">&larr; BACK TO MATRIX</a>
+        <h3 class="admin-card-title">Project Specification</h3>
     </div>
 
     <form action="<?= e(url('admin/projects/' . $project['id'] . '/edit')) ?>" method="POST" enctype="multipart/form-data">

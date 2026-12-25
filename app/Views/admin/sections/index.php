@@ -1,12 +1,19 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Site Architecture</div>
+        <h1 class="admin-page-title">Home &amp; Portfolio Sections</h1>
+        <p class="admin-page-subtitle">Control section visibility, headers, layout variations, introductory briefings, and display ordering.</p>
+    </div>
+</div>
+
 <div class="admin-card">
     <div class="admin-card-header">
-        <h3 class="admin-card-title">&#9776; Portfolio Section Architecture & Telemetry Ordering</h3>
-        <span style="font-size: 0.8rem; color: #94a3b8;">Controls section visibility, headers, descriptions, and sequence on the public portfolio.</span>
+        <h3 class="admin-card-title">Configured Sections (<?= count($sections ?? []) ?>)</h3>
     </div>
 
-    <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
         <?php foreach ($sections as $sec): ?>
-            <div style="background: rgba(14, 18, 26, 0.7); border: 1px solid <?= $sec['is_enabled'] ? 'rgba(255, 42, 42, 0.35)' : 'rgba(255, 51, 102, 0.3)' ?>; border-radius: 6px; padding: 20px;">
+            <div style="background: var(--admin-inset); border: 1px solid <?= $sec['is_enabled'] ? 'var(--admin-border-strong)' : 'rgba(255, 59, 92, 0.35)' ?>; border-left: 3px solid <?= $sec['is_enabled'] ? 'var(--admin-green)' : 'var(--admin-magenta)' ?>; border-radius: 5px; padding: 20px;">
                 <form action="<?= e(url('admin/sections/' . $sec['id'] . '/update')) ?>" method="POST">
                     <?= csrf_field() ?>
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px;">

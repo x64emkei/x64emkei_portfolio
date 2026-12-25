@@ -1,3 +1,11 @@
+<div class="admin-page-header">
+    <div>
+        <div class="admin-page-eyebrow">Portfolio</div>
+        <h1 class="admin-page-title">Certifications</h1>
+        <p class="admin-page-subtitle">Track verified credentials, issuing organizations, and verification links.</p>
+    </div>
+</div>
+
 <div class="layout-split">
     <!-- Add Certification Form -->
     <div class="admin-card">
