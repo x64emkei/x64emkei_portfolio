@@ -6,7 +6,6 @@ namespace App\Controllers;
 use App\Models\Message;
 use App\Models\ActivityLog;
 use App\Services\RateLimiter;
-use App\Services\CsrfService;
 
 class ContactController
 {
@@ -16,42 +15,41 @@ class ContactController
         $ip = client_ip();
         $rateKey = 'contact_submit_' . $ip;
 
-        // Rate limiting: 4 submissions per hour per IP
         if ($limiter->tooManyAttempts($rateKey, 4, 3600)) {
             $wait = $limiter->availableIn($rateKey);
-            $msg = "Telemetry rate limit exceeded. Please wait " . ceil($wait / 60) . " minute(s) before transmitting another message.";
+            $msg = "Rate limit exceeded. Please wait " . ceil($wait / 60) . " minute(s) before sending another message.";
             if ($this->isAjax()) {
                 json_response(['success' => false, 'error' => $msg], 429);
             }
             flash('error', $msg);
-            redirect('/contact#inquiry');
+            redirect('contact');
         }
 
-        // Honeypot spam defense
         if (!empty($_POST['contact_botcheck'])) {
-            // Silently discard bot transmissions
             if ($this->isAjax()) {
-                json_response(['success' => true, 'message' => 'Telemetry transmission acknowledged.']);
+                json_response(['success' => true, 'message' => 'Message received.']);
             }
-            flash('success', 'Telemetry transmission received.');
-            redirect('/contact#inquiry');
+            flash('success', 'Message received.');
+            redirect('contact');
         }
 
         $name = trim((string)($_POST['name'] ?? ''));
         $email = trim((string)($_POST['email'] ?? ''));
-        $subject = trim((string)($_POST['subject'] ?? 'General Portfolio Inquiry'));
+        $subject = trim((string)($_POST['subject'] ?? 'General Inquiry'));
+        if ($subject === '') {
+            $subject = 'General Inquiry';
+        }
         $messageBody = trim((string)($_POST['message'] ?? ''));
 
-        // Validation
         $errors = [];
-        if (strlen($name) < 2 || strlen($name) > 100) {
-            $errors[] = 'Please provide a valid sender name (2-100 characters).';
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            $errors[] = 'Please provide a valid name (2–100 characters).';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Please provide a valid email address.';
         }
-        if (strlen($messageBody) < 5 || strlen($messageBody) > 5000) {
-            $errors[] = 'Transmission message must be between 5 and 5000 characters.';
+        if (mb_strlen($messageBody) < 5 || mb_strlen($messageBody) > 5000) {
+            $errors[] = 'Message must be between 5 and 5000 characters.';
         }
 
         if (!empty($errors)) {
@@ -60,7 +58,7 @@ class ContactController
             }
             flash('error', implode(' ', $errors));
             set_old_input($_POST);
-            redirect('/contact#inquiry');
+            redirect('contact');
         }
 
         $limiter->hit($rateKey, 3600);
@@ -74,20 +72,19 @@ class ContactController
         ]);
 
         ActivityLog::record(null, 'CONTACT_SUBMISSION', "New message received from {$name} ({$email}).");
-
         clear_old_input();
 
         if ($this->isAjax()) {
-            json_response(['success' => true, 'message' => 'Telemetry transmission received. I will acknowledge your signal shortly!']);
+            json_response(['success' => true, 'message' => 'Your message has been sent. Thank you for reaching out.']);
         }
 
-        flash('success', 'Telemetry transmission received. I will acknowledge your signal shortly!');
-        redirect('/contact#inquiry');
+        flash('success', 'Your message has been sent. Thank you for reaching out.');
+        redirect('contact');
     }
 
     private function isAjax(): bool
     {
-        return (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') ||
-               (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'));
+        return (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+            || (isset($_SERVER['HTTP_ACCEPT']) && str_contains((string)$_SERVER['HTTP_ACCEPT'], 'application/json'));
     }
 }

@@ -5,9 +5,29 @@ namespace App\Services;
 
 use App\Models\SiteSetting;
 
+/**
+ * Primary Navigation Registry
+ *
+ * Enforces the permanent 5-category public navigation architecture:
+ *   1. Home
+ *   2. About
+ *   3. Work
+ *   4. Journal
+ *   5. Contact
+ *
+ * Never exposes login, registration, or administration links in public navigation.
+ */
 class NavigationService
 {
     public const SETTING_KEY = 'site_navigation_json';
+
+    public const LOCKED_PRIMARY = [
+        'home' => ['label' => 'Home', 'route' => '/'],
+        'about' => ['label' => 'About', 'route' => '/about'],
+        'work' => ['label' => 'Work', 'route' => '/work'],
+        'journal' => ['label' => 'Journal', 'route' => '/journal'],
+        'contact' => ['label' => 'Contact', 'route' => '/contact'],
+    ];
 
     public static function getDefaults(): array
     {
@@ -17,119 +37,69 @@ class NavigationService
                 'label' => 'Home',
                 'route' => '/',
                 'enabled' => true,
-                'children' => []
+                'locked' => true,
+                'children' => [],
             ],
             'about' => [
                 'id' => 'about',
                 'label' => 'About',
                 'route' => '/about',
                 'enabled' => true,
-                'children' => [
-                    ['id' => 'biography', 'label' => 'Biography', 'route' => '/about#biography', 'enabled' => true],
-                    ['id' => 'education', 'label' => 'Education', 'route' => '/about#education', 'enabled' => true],
-                    ['id' => 'skills', 'label' => 'Skills', 'route' => '/about#skills', 'enabled' => true],
-                    ['id' => 'experience', 'label' => 'Experience & Affiliations', 'route' => '/about#experience', 'enabled' => true],
-                    ['id' => 'certifications', 'label' => 'Certifications & Achievements', 'route' => '/about#certifications', 'enabled' => true],
-                ]
+                'locked' => true,
+                'children' => [],
             ],
             'work' => [
                 'id' => 'work',
                 'label' => 'Work',
                 'route' => '/work',
                 'enabled' => true,
-                'children' => [
-                    ['id' => 'portfolio', 'label' => 'Portfolio & Projects', 'route' => '/work#portfolio', 'enabled' => true],
-                    ['id' => 'services', 'label' => 'Services', 'route' => '/work#services', 'enabled' => true],
-                    ['id' => 'laboratory', 'label' => 'Technical Laboratory', 'route' => '/work#laboratory', 'enabled' => true],
-                    ['id' => 'hardware', 'label' => 'Hardware Archive', 'route' => '/work#hardware', 'enabled' => true],
-                ]
+                'locked' => true,
+                'children' => [],
             ],
             'journal' => [
                 'id' => 'journal',
                 'label' => 'Journal',
                 'route' => '/journal',
                 'enabled' => true,
-                'children' => [
-                    ['id' => 'blog', 'label' => 'Blog', 'route' => '/journal#blog', 'enabled' => true],
-                    ['id' => 'tutorials', 'label' => 'Tutorials & Guides', 'route' => '/journal#tutorials', 'enabled' => true],
-                    ['id' => 'technical-notes', 'label' => 'Technical Notes', 'route' => '/journal#technical-notes', 'enabled' => true],
-                    ['id' => 'research', 'label' => 'Research & Insights', 'route' => '/journal#research', 'enabled' => true],
-                    ['id' => 'ai-manifesto', 'label' => 'AI Manifesto', 'route' => '/journal#ai-manifesto', 'enabled' => true],
-                ]
+                'locked' => true,
+                'children' => [],
             ],
             'contact' => [
                 'id' => 'contact',
                 'label' => 'Contact',
                 'route' => '/contact',
                 'enabled' => true,
-                'children' => [
-                    ['id' => 'information', 'label' => 'Contact Information', 'route' => '/contact#information', 'enabled' => true],
-                    ['id' => 'inquiry', 'label' => 'Send an Inquiry', 'route' => '/contact#inquiry', 'enabled' => true],
-                    ['id' => 'social', 'label' => 'Social Links', 'route' => '/contact#social', 'enabled' => true],
-                ]
-            ],
-            'admin' => [
-                'id' => 'admin',
-                'label' => 'Admin',
-                'route' => '/admin/dashboard',
-                'enabled' => true,
-                'is_protected' => true,
-                'children' => [
-                    ['id' => 'dashboard', 'label' => 'Dashboard', 'route' => '/admin/dashboard', 'enabled' => true],
-                    ['id' => 'content', 'label' => 'Content Management', 'route' => '/admin/content', 'enabled' => true],
-                    ['id' => 'media', 'label' => 'Media Library', 'route' => '/admin/media', 'enabled' => true],
-                    ['id' => 'settings', 'label' => 'Website Settings', 'route' => '/admin/settings', 'enabled' => true],
-                    ['id' => 'system', 'label' => 'System Management', 'route' => '/admin/system', 'enabled' => true],
-                ]
+                'locked' => true,
+                'children' => [],
             ],
         ];
     }
 
     public static function getAll(): array
     {
+        $defaults = self::getDefaults();
         try {
             $json = SiteSetting::get(self::SETTING_KEY);
         } catch (\Throwable) {
-            return self::getDefaults();
+            return $defaults;
         }
 
         if (!$json) {
-            return self::getDefaults();
+            return $defaults;
         }
 
         $decoded = json_decode($json, true);
-        if (!is_array($decoded) || empty($decoded)) {
-            return self::getDefaults();
+        if (!is_array($decoded)) {
+            return $defaults;
         }
 
-        // Merge defaults to preserve required architecture while respecting customizations
-        $defaults = self::getDefaults();
-        foreach ($defaults as $key => $defaultItem) {
-            if (isset($decoded[$key])) {
-                $defaults[$key]['label'] = strip_tags(trim((string)($decoded[$key]['label'] ?? $defaultItem['label'])));
-                $defaults[$key]['enabled'] = (bool)($decoded[$key]['enabled'] ?? true);
-                
-                if (!empty($defaultItem['children'])) {
-                    $savedChildren = $decoded[$key]['children'] ?? [];
-                    $mergedChildren = [];
-                    foreach ($defaultItem['children'] as $child) {
-                        $childId = $child['id'];
-                        // Find customized child
-                        $found = null;
-                        foreach ($savedChildren as $sc) {
-                            if (($sc['id'] ?? '') === $childId) {
-                                $found = $sc;
-                                break;
-                            }
-                        }
-                        if ($found) {
-                            $child['label'] = strip_tags(trim((string)($found['label'] ?? $child['label'])));
-                            $child['enabled'] = (bool)($found['enabled'] ?? true);
-                        }
-                        $mergedChildren[] = $child;
-                    }
-                    $defaults[$key]['children'] = $mergedChildren;
-                }
+        // Preserve locked primary labels, routes, and enabled status permanently;
+        // allow optional custom child links under each category if saved.
+        foreach ($defaults as $key => &$item) {
+            if (!empty($decoded[$key]['children']) && is_array($decoded[$key]['children'])) {
+                $item['children'] = array_values(array_filter($decoded[$key]['children'], static fn($c): bool =>
+                    is_array($c) && trim((string)($c['label'] ?? '')) !== '' && trim((string)($c['route'] ?? '')) !== ''
+                ));
             }
         }
 
@@ -138,71 +108,52 @@ class NavigationService
 
     public static function getPublicNavigation(): array
     {
-        $all = self::getAll();
-        $publicNav = [];
-
-        foreach ($all as $key => $item) {
-            // Strictly exclude admin and protected items from the public navigation sidebar
-            if ($key === 'admin' || !empty($item['is_protected']) || empty($item['enabled'])) {
-                continue;
-            }
-
-            $item['children'] = array_values(array_filter($item['children'] ?? [], fn($c) => !empty($c['enabled'])));
-            $publicNav[$key] = $item;
-        }
-
-        return $publicNav;
+        return self::getAll();
     }
 
     public static function save(array $customNav): bool
     {
-        // Sanitize and validate
-        $clean = [];
-        $defaults = self::getDefaults();
+        $clean = self::getDefaults();
 
-        foreach ($defaults as $key => $def) {
-            $incoming = $customNav[$key] ?? [];
-            $cleanItem = [
-                'id' => $key,
-                'label' => strip_tags(trim((string)($incoming['label'] ?? $def['label']))),
-                'route' => $def['route'],
-                'enabled' => isset($incoming['enabled']) ? (bool)$incoming['enabled'] : true,
-                'is_protected' => !empty($def['is_protected']),
-                'children' => []
-            ];
-
-            if ($cleanItem['label'] === '') {
-                $cleanItem['label'] = $def['label'];
-            }
-
-            if (!empty($def['children'])) {
-                $incomingChildren = $incoming['children'] ?? [];
-                foreach ($def['children'] as $childDef) {
-                    $cId = $childDef['id'];
-                    $inChild = $incomingChildren[$cId] ?? null;
-                    $cLabel = $inChild ? strip_tags(trim((string)($inChild['label'] ?? $childDef['label']))) : $childDef['label'];
-                    $cEnabled = $inChild ? (isset($inChild['enabled']) ? (bool)$inChild['enabled'] : true) : true;
-                    if ($cLabel === '') {
-                        $cLabel = $childDef['label'];
+        foreach ($clean as $key => &$item) {
+            $incomingChildren = $customNav[$key]['children'] ?? [];
+            if (is_array($incomingChildren)) {
+                $children = [];
+                foreach ($incomingChildren as $child) {
+                    if (!is_array($child)) {
+                        continue;
                     }
-
-                    $cleanItem['children'][] = [
-                        'id' => $cId,
-                        'label' => $cLabel,
-                        'route' => $childDef['route'],
-                        'enabled' => $cEnabled
-                    ];
+                    $label = strip_tags(trim((string)($child['label'] ?? '')));
+                    $route = trim((string)($child['route'] ?? ''));
+                    $enabled = !empty($child['enabled']);
+                    if ($label !== '' && $route !== '' && (str_starts_with($route, '/') || str_starts_with($route, '#'))) {
+                        $children[] = [
+                            'id' => slugify($label),
+                            'label' => $label,
+                            'route' => $route,
+                            'enabled' => $enabled,
+                        ];
+                    }
                 }
+                $item['children'] = $children;
             }
-
-            $clean[$key] = $cleanItem;
         }
 
-        return SiteSetting::set(self::SETTING_KEY, json_encode($clean, JSON_PRETTY_PRINT), 'navigation', 'Customized 6-category navigation architecture');
+        return SiteSetting::set(
+            self::SETTING_KEY,
+            json_encode($clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            'navigation',
+            'Permanent 5-category navigation architecture'
+        );
     }
 
     public static function resetDefaults(): bool
     {
-        return SiteSetting::set(self::SETTING_KEY, json_encode(self::getDefaults(), JSON_PRETTY_PRINT), 'navigation', 'Default 6-category navigation architecture');
+        return SiteSetting::set(
+            self::SETTING_KEY,
+            json_encode(self::getDefaults(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            'navigation',
+            'Default 5-category navigation architecture'
+        );
     }
 }

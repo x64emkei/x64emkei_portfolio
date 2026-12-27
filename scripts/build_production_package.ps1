@@ -35,14 +35,18 @@ foreach ($d in $copyDirs) {
     }
 }
 
-# 3. Clean temporary files in deploy/storage
-Get-ChildItem -Path "$deployDir\storage\logs" -Exclude ".gitkeep" | Remove-Item -Force -ErrorAction SilentlyContinue
-Get-ChildItem -Path "$deployDir\storage\cache" -Exclude ".gitkeep" | Remove-Item -Force -ErrorAction SilentlyContinue
+# 3. Clean temporary/private files in deploy/storage
+Get-ChildItem -Path "$deployDir\storage\logs" -Exclude ".gitkeep" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path "$deployDir\storage\cache" -Exclude ".gitkeep" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path "$deployDir\storage\backups" -Exclude ".htaccess" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path "$deployDir\storage\downloads" -Exclude ".gitkeep",".htaccess" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
 # 4. Copy individual root runtime files
 $copyFiles = @(
     "index.php",
     "style.css",
+    "editorial.css",
+    "technojournal.css",
     "admin.css",
     "script.js",
     ".htaccess",

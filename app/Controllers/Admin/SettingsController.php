@@ -6,6 +6,7 @@ namespace App\Controllers\Admin;
 use App\Models\SiteSetting;
 use App\Models\ActivityLog;
 use App\Services\AuthService;
+use App\Services\NavigationService;
 use App\Services\ViewRenderer;
 
 class SettingsController
@@ -16,21 +17,22 @@ class SettingsController
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.settings.index', [
             'settings' => $settings,
-            'pageTitle' => 'Core Systems Configuration'
+            'pageTitle' => 'Administration',
         ], 'admin.layout');
     }
 
     public function update(): void
     {
         $fields = [
-            'site_title' => ['general', 'Public title of the portfolio'],
-            'site_tagline' => ['general', 'Meta tagline'],
+            'site_brand' => ['general', 'Primary website brand identity (used in x64emkei | Page titles)'],
+            'site_title' => ['general', 'Public website title'],
+            'site_tagline' => ['general', 'Website tagline'],
             'meta_description' => ['seo', 'Default SEO description'],
-            'meta_keywords' => ['seo', 'Meta keywords list'],
-            'contact_email' => ['contact', 'Primary inbox contact email'],
-            'theme_default' => ['appearance', 'Default HUD theme mode (dark or light)'],
+            'meta_keywords' => ['seo', 'Default SEO keywords'],
+            'contact_email' => ['contact', 'Primary contact email'],
+            'theme_default' => ['appearance', 'Default theme mode (dark or light)'],
             'primary_domain' => ['hosting', 'Primary configured domain'],
-            'copyright_text' => ['general', 'Footer copyright label'],
+            'copyright_text' => ['general', 'Footer copyright attribution'],
         ];
 
         foreach ($fields as $key => [$group, $desc]) {
@@ -39,41 +41,35 @@ class SettingsController
             }
         }
 
-        ActivityLog::record(AuthService::id(), 'SETTINGS_UPDATE', 'Updated core site settings & SEO parameters.');
-        flash('success', 'Core settings synchronized.');
+        ActivityLog::record(AuthService::id(), 'SETTINGS_UPDATE', 'Updated website identity and SEO settings.');
+        flash('success', 'Settings saved.');
         redirect('admin/settings');
     }
 
     public function navigation(): void
     {
-        $navigation = \App\Services\NavigationService::getAll();
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.settings.navigation', [
-            'navigation' => $navigation,
-            'pageTitle' => 'Primary Navigation Manager'
+            'navigation' => NavigationService::getAll(),
+            'pageTitle' => 'Administration',
         ], 'admin.layout');
     }
 
     public function updateNavigation(): void
     {
         $navData = $_POST['nav'] ?? [];
-        if (!is_array($navData)) {
-            flash('error', 'Invalid navigation payload submitted.');
-            redirect('admin/settings/navigation');
-            return;
+        if (is_array($navData)) {
+            NavigationService::save($navData);
+            ActivityLog::record(AuthService::id(), 'NAV_UPDATE', 'Updated secondary navigation configuration.');
+            flash('success', 'Navigation settings saved. Primary 5 categories remain locked.');
         }
-
-        \App\Services\NavigationService::save($navData);
-        ActivityLog::record(AuthService::id(), 'NAV_UPDATE', 'Updated website primary and child navigation settings');
-        flash('success', 'Navigation structure and labels updated successfully.');
         redirect('admin/settings/navigation');
     }
 
     public function resetNavigation(): void
     {
-        \App\Services\NavigationService::resetDefaults();
-        ActivityLog::record(AuthService::id(), 'NAV_RESET', 'Restored default 6-category navigation architecture');
-        flash('success', 'Default 6-category navigation architecture restored.');
+        NavigationService::resetDefaults();
+        flash('success', 'Navigation restored to defaults.');
         redirect('admin/settings/navigation');
     }
 }

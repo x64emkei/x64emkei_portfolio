@@ -73,7 +73,8 @@ $isHttps = (
 // Automatic HTTPS enforcement for non-local production environments
 if (!$isHttps && php_sapi_name() !== 'cli') {
     $host = $_SERVER['HTTP_HOST'] ?? '';
-    if ($host !== '' && !in_array($host, ['localhost', '127.0.0.1', '::1'], true) && !str_starts_with($host, 'localhost:')) {
+    $hostOnly = strtolower(explode(':', $host)[0]);
+    if ($host !== '' && !in_array($hostOnly, ['localhost', '127.0.0.1', '::1'], true) && !str_starts_with($host, '[::1]')) {
         $uri = $_SERVER['REQUEST_URI'] ?? '/';
         header('Location: https://' . $host . $uri, true, 301);
         exit;

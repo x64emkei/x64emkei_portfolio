@@ -1,40 +1,38 @@
 <?php
 /**
- * Shared SEO, Open Graph, Twitter Card & JSON-LD Metadata Partial
+ * Shared Dynamic SEO & Browser Title Partial
+ * Expects $meta array produced by App\Services\MetadataService.
  */
-$seoTitle = (string)($seoTitle ?? $metaTitle ?? $pageTitle ?? 'Michael Benedict Ordenes | Portfolio');
-$seoDesc = (string)($seoDesc ?? $metaDesc ?? ($profile['tagline'] ?? 'AI-assisted Software Developer, PHP Web Developer & Systems Builder portfolio.'));
-$seoType = (string)($seoType ?? 'website');
-$appConfig = require dirname(__DIR__, 4) . '/config/app.php';
-$baseUrl = rtrim((string) ($appConfig['url'] ?? 'https://welcome.x64emkei.dpdns.org'), '/');
-$reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$canonicalUrl = (string)($canonicalUrl ?? ($baseUrl . $reqPath));
-$seoImage = (string)($seoImage ?? ($baseUrl . asset($profile['avatar_url'] ?? 'images/me_2.png')));
-$personName = (string)($profile['full_name'] ?? 'Michael Benedict Ordenes');
+if (!isset($meta) || !is_array($meta)) {
+    $meta = \App\Services\MetadataService::build((string)($pageTitle ?? 'Home'), [
+        'settings' => $settings ?? [],
+        'profile' => $profile ?? [],
+        'seo_title' => (string)($seoTitle ?? ''),
+        'description' => (string)($metaDesc ?? $seoDesc ?? ''),
+        'og_type' => (string)($seoType ?? 'website'),
+    ]);
+}
 ?>
-<meta name="description" content="<?= e($seoDesc) ?>">
-<link rel="canonical" href="<?= e($canonicalUrl) ?>">
-<meta property="og:type" content="<?= e($seoType) ?>">
-<meta property="og:title" content="<?= e($seoTitle) ?>">
-<meta property="og:description" content="<?= e($seoDesc) ?>">
-<meta property="og:url" content="<?= e($canonicalUrl) ?>">
-<meta property="og:image" content="<?= e($seoImage) ?>">
-<meta property="og:site_name" content="x64emkei.dev">
+<title><?= e($meta['title']) ?></title>
+<meta name="description" content="<?= e($meta['description']) ?>">
+<?php if (!empty($meta['keywords'])): ?>
+<meta name="keywords" content="<?= e($meta['keywords']) ?>">
+<?php endif; ?>
+<meta name="robots" content="<?= e($meta['robots'] ?? 'index, follow') ?>">
+<link rel="canonical" href="<?= e($meta['canonical']) ?>">
+<meta property="og:type" content="<?= e($meta['og_type']) ?>">
+<meta property="og:title" content="<?= e($meta['seo_title']) ?>">
+<meta property="og:description" content="<?= e($meta['description']) ?>">
+<meta property="og:url" content="<?= e($meta['canonical']) ?>">
+<?php if (!empty($meta['og_image'])): ?>
+<meta property="og:image" content="<?= e($meta['og_image']) ?>">
+<?php endif; ?>
+<meta property="og:site_name" content="<?= e($meta['site_name']) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="<?= e($seoTitle) ?>">
-<meta name="twitter:description" content="<?= e($seoDesc) ?>">
+<meta name="twitter:title" content="<?= e($meta['seo_title']) ?>">
+<meta name="twitter:description" content="<?= e($meta['description']) ?>">
+<?php if (!empty($meta['json_ld'])): ?>
 <script type="application/ld+json">
-<?= json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'Person',
-    'name' => $personName,
-    'alternateName' => 'x64emkei',
-    'url' => $baseUrl . url('/'),
-    'jobTitle' => (string)($profile['title'] ?? 'AI-Assisted Software Developer & PHP Web Developer'),
-    'description' => $seoDesc,
-    'sameAs' => [
-        'https://github.com/x64_emkei',
-        'https://linkedin.com/in/michael-ordenes/',
-    ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+<?= json_encode($meta['json_ld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
 </script>
+<?php endif; ?>

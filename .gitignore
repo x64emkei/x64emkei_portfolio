@@ -28,6 +28,11 @@ x64emkei_portfolio.zip
 /storage/uploads/*
 !/storage/uploads/.gitkeep
 !/storage/uploads/.htaccess
+/storage/backups/*
+!/storage/backups/.htaccess
+/storage/downloads/*
+!/storage/downloads/.gitkeep
+!/storage/downloads/.htaccess
 /storage/*.sqlite
 
 # Environment Configuration & Secrets (NEVER commit)

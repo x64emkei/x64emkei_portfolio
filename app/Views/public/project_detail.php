@@ -1,146 +1,111 @@
 <?php
-$projectImage = (string)($project['featured_image'] ?? '');
+$projectImage = trim((string)($project['media_file_path'] ?? $project['featured_image'] ?? ''));
 $projectDescription = (string)($project['description'] ?? $project['tagline'] ?? '');
 $projectFeatures = json_decode((string)($project['features_json'] ?? '[]'), true);
 $projectTechnologies = json_decode((string)($project['technologies_json'] ?? '[]'), true);
 $projectFeatures = is_array($projectFeatures) ? array_values(array_filter(array_map('strval', $projectFeatures))) : [];
 $projectTechnologies = is_array($projectTechnologies) ? array_values(array_filter(array_map('strval', $projectTechnologies))) : [];
+$catLabel = \App\Models\Project::CATEGORIES[$project['category'] ?? ''] ?? ucwords(str_replace('-', ' ', (string)($project['category'] ?? 'Project')));
+$externalUrl = trim((string)($project['external_url'] ?? ''));
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($project['title']) ?> // Project Dossier &bull; x64emkei</title>
-    <?php $seoTitle = $project['title'] . ' // Project Dossier'; $seoDesc = $projectDescription; $seoType = 'article'; require __DIR__ . '/partials/seo_head.php'; ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= asset('style.css') ?>">
-</head>
-<body>
-    <a class="skip-link" href="#mainContent">Skip to main content</a>
+<header class="console-page-header">
+    <div class="console-page-header-copy">
+        <nav class="console-breadcrumb" aria-label="Breadcrumb">
+            <a href="<?= e(url('/')) ?>">Home</a>
+            <span>/</span>
+            <a href="<?= e(url('work')) ?>">Work</a>
+            <span>/</span>
+            <span class="current"><?= e($project['title']) ?></span>
+        </nav>
+        <h1 class="console-page-title"><?= e($project['title']) ?></h1>
+        <?php if (!empty($project['tagline'])): ?>
+            <p class="console-page-desc"><?= e($project['tagline']) ?></p>
+        <?php endif; ?>
+    </div>
+    <div class="console-page-actions">
+        <a href="<?= e(url('work')) ?>" class="btn btn-outline btn-sm">&larr; Back to Work</a>
+    </div>
+</header>
 
-    <!-- Unified HUD Navigation (Utility Bar + Sidebar Rail + Mobile Drawer) -->
-    <?php require __DIR__ . '/partials/header_nav.php'; ?>
+<article class="project-detail-layout">
+    <div class="project-detail-main">
+        <?php if ($projectImage !== ''): ?>
+            <figure class="prose-figure project-detail-image">
+                <img src="<?= e(preg_match('#^https?://#i', $projectImage) ? $projectImage : asset($projectImage)) ?>" alt="<?= e($project['title']) ?>" loading="eager" decoding="async">
+            </figure>
+        <?php endif; ?>
 
-    <main class="main-content" id="mainContent" tabindex="-1">
-        <div class="view-wrapper">
-            <div class="page-container">
-                <!-- Breadcrumbs -->
-                <nav class="hud-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?= url('/') ?>">HOME</a>
-                    <span class="sep">/</span>
-                    <a href="<?= url('work#portfolio') ?>">WORK</a>
-                    <span class="sep">/</span>
-                    <span class="current"><?= strtoupper(e($project['title'])) ?></span>
-                </nav>
-
-                <div style="margin-bottom: 24px;">
-                    <a href="<?= url('work#portfolio') ?>" class="btn btn-outline btn-sm" style="text-decoration: none;">
-                        &larr; // RETURN TO MATRIX
-                    </a>
-                </div>
-
-                <!-- Section Watermark & Header -->
-                <div class="section-watermark-num">02</div>
-                <div class="section-header">
-                    <span class="section-subtitle">// PROJECT DETAILS &bull; <?= strtoupper(e($project['category'])) ?></span>
-                    <h2 class="section-title"><?= e($project['title']) ?></h2>
-                    <div class="section-divider"></div>
-                </div>
-
-                <!-- Bento Dossier Container -->
-                <div class="bento-card" style="padding: 32px 28px; margin-bottom: 40px;">
-                    <div class="bento-tag" style="margin-bottom: 20px;">
-                        <span class="tag-rec-dot" style="background: var(--primary);"></span>
-                        <span>STATUS: <?= strtoupper(e($project['operational_status'] ?? '')) ?></span>
-                        <div class="win-controls">
-                            <span class="win-btn">_</span>
-                            <span class="win-btn win-close">&times;</span>
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px;" class="dossier-grid">
-                        <div>
-                            <?php if ($projectImage !== ''): ?>
-                                <div style="border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 20px; box-shadow: var(--shadow-sm);">
-                                    <img src="<?= e(asset($projectImage)) ?>" alt="<?= e($project['title']) ?>" loading="lazy" decoding="async" style="width: 100%; height: auto; display: block;">
-                                </div>
-                            <?php endif; ?>
-
-                            <h3 class="bento-heading" style="font-size: var(--font-size-base); color: var(--primary); margin: 0 0 10px 0;">
-                                // ARCHITECTURAL SPECIFICATION &amp; OVERVIEW
-                            </h3>
-                            <p style="color: var(--text-secondary); font-size: var(--font-size-base); line-height: 1.7; margin: 0 0 20px 0;">
-                                <?= nl2br(e($projectDescription)) ?>
-                            </p>
-
-                            <?php if ($projectFeatures): ?>
-                                <h3 class="bento-heading" style="font-size: var(--font-size-base); color: var(--primary); margin: 24px 0 10px 0;">
-                                    // KEY CAPABILITIES &amp; IMPLEMENTATION
-                                </h3>
-                                <ul class="modal-features-list">
-                                    <?php foreach ($projectFeatures as $feature): ?>
-                                        <li><?= e($feature) ?></li>
-                                    <?php endforeach; ?>
-                                </ul>
-                            <?php endif; ?>
-                        </div>
-
-                        <div>
-                            <!-- Action Telemetry Links -->
-                            <div class="surface-inset-card" style="margin-bottom: 20px;">
-                                <h3 class="bento-heading" style="font-size: var(--font-size-sm); color: var(--text-primary); margin: 0 0 14px 0;">
-                                    Project Links
-                                </h3>
-                                <div style="display: flex; flex-direction: column; gap: 10px;">
-                                    <?php if (!empty($project['demo_url'])): ?>
-                                        <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none; justify-content: center;">
-                                            <span>&#9654; Launch Live Demo &nearr;</span>
-                                        </a>
-                                    <?php endif; ?>
-
-                                    <?php if (!empty($project['github_url'])): ?>
-                                        <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration: none; justify-content: center;">
-                                            <span>&lt;/&gt; Source Repository &nearr;</span>
-                                        </a>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <!-- Tech Stack Badges -->
-                            <div class="surface-inset-card" style="margin-bottom: 20px;">
-                                <h3 class="bento-heading" style="font-size: var(--font-size-sm); color: var(--text-primary); margin: 0 0 14px 0;">
-                                    Technologies &amp; Stack
-                                </h3>
-                                <div class="skills-badge-list">
-                                    <?php foreach ($projectTechnologies as $tag): ?>
-                                        <span class="skill-badge"><?= e($tag) ?></span>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-
-                            <!-- System Meta Information -->
-                            <div style="border-top: 1px solid var(--border); padding-top: 16px; font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--text-muted); line-height: 1.8;">
-                                <div>RECORD ID: <span style="color: var(--text-secondary);"><?= e((string)$project['id']) ?></span></div>
-                                <div>SLUG: <span style="color: var(--text-secondary);"><?= e($project['slug']) ?></span></div>
-                                <div>CODE ID: <span style="color: var(--text-secondary);"><?= e($project['code_id'] ?? '') ?></span></div>
-                                <div>ENVIRONMENT: <span style="color: var(--text-secondary);"><?= e($project['environment'] ?? '') ?></span></div>
-                                <?php if (!empty($project['performance_metric'])): ?>
-                                    <div>METRIC: <span style="color: var(--accent-green);"><?= e($project['performance_metric']) ?></span></div>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+        <section class="dyn-section">
+            <h2 class="console-section-title">Overview</h2>
+            <div class="prose-content">
+                <?= \App\Services\MarkdownRenderer::render($projectDescription) ?>
             </div>
-        </div>
-        <!-- Website Footer Component -->
-        <?php require __DIR__ . '/partials/footer.php'; ?>
-    </main>
+        </section>
 
-    <script src="<?= asset('script.js') ?>"></script>
-</body>
-</html>
+        <?php if (!empty($projectFeatures)): ?>
+            <section class="dyn-section">
+                <h2 class="console-section-title">Key Highlights</h2>
+                <ul class="project-features-list">
+                    <?php foreach ($projectFeatures as $feature): ?>
+                        <li><?= e($feature) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+    </div>
+
+    <aside class="project-detail-aside">
+        <div class="console-card project-meta-card">
+            <h2 class="project-meta-heading">Project Details</h2>
+            <dl class="project-meta-list">
+                <div>
+                    <dt>Category</dt>
+                    <dd><?= e($catLabel) ?></dd>
+                </div>
+                <?php if (!empty($project['operational_status'])): ?>
+                <div>
+                    <dt>Status</dt>
+                    <dd class="dyn-status-text"><?= e($project['operational_status']) ?></dd>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($project['environment'])): ?>
+                <div>
+                    <dt>Environment</dt>
+                    <dd><?= e($project['environment']) ?></dd>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($project['performance_metric'])): ?>
+                <div>
+                    <dt>Metric</dt>
+                    <dd><?= e($project['performance_metric']) ?></dd>
+                </div>
+                <?php endif; ?>
+            </dl>
+
+            <?php if (!empty($projectTechnologies)): ?>
+                <div class="project-meta-block">
+                    <h3 class="project-meta-subheading">Technologies</h3>
+                    <div class="skills-badge-list">
+                        <?php foreach ($projectTechnologies as $tag): ?>
+                            <span class="skill-badge"><?= e($tag) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($project['demo_url']) || !empty($project['github_url']) || $externalUrl !== ''): ?>
+                <div class="project-meta-links">
+                    <?php if (!empty($project['demo_url'])): ?>
+                        <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live Demo &nearr;</a>
+                    <?php endif; ?>
+                    <?php if (!empty($project['github_url'])): ?>
+                        <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Repository &nearr;</a>
+                    <?php endif; ?>
+                    <?php if ($externalUrl !== ''): ?>
+                        <a href="<?= e($externalUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline">External Link &nearr;</a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </aside>
+</article>

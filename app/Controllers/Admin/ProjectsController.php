@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Models\Project;
+use App\Models\Media;
 use App\Models\ActivityLog;
 use App\Services\AuthService;
 use App\Services\UploadService;
@@ -17,7 +18,7 @@ class ProjectsController
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.projects.index', [
             'projects' => $projects,
-            'pageTitle' => 'Project Matrix'
+            'pageTitle' => 'Administration',
         ], 'admin.layout');
     }
 
@@ -25,63 +26,64 @@ class ProjectsController
     {
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.projects.create', [
-            'pageTitle' => 'Create New System Project'
+            'categories' => Project::CATEGORIES,
+            'statuses' => Project::STATUSES,
+            'pageTitle' => 'Administration',
         ], 'admin.layout');
     }
 
     public function store(): void
     {
-        $features = array_filter(array_map('trim', explode("\n", (string)($_POST['features_raw'] ?? ''))));
-        $technologies = array_filter(array_map('trim', explode(',', (string)($_POST['technologies_raw'] ?? ''))));
-
         $title = trim((string)($_POST['title'] ?? ''));
-        $slug = trim((string)($_POST['slug'] ?? '')) ?: slugify($title);
-
-        $featuredImage = trim((string)($_POST['featured_image'] ?? 'images/carousel-retro.jpg'));
-
-        if (!empty($_FILES['image_file']['name'])) {
-            try {
-                $uploader = new UploadService();
-                $uploaded = $uploader->handleImageUpload($_FILES['image_file']);
-                $featuredImage = $uploaded['file_path'];
-            } catch (\Exception $e) {
-                flash('error', 'Image upload failure: ' . $e->getMessage());
-                redirect('admin/projects/create');
-            }
+        if ($title === '') {
+            flash('error', 'Project title is required.');
+            redirect('admin/projects/create');
         }
 
-        $id = Project::create([
+        $category = (string)($_POST['category'] ?? 'software-development');
+        $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+        if (Project::findBySlug($slug)) {
+            $slug .= '-' . substr(bin2hex(random_bytes(2)), 0, 4);
+        }
+
+        [$featuredImage, $mediaId] = $this->resolveProjectImage($title);
+
+        $features = array_values(array_filter(array_map('trim', explode("\n", (string)($_POST['features_text'] ?? '')))));
+        $technologies = array_values(array_filter(array_map('trim', explode(',', (string)($_POST['technologies_text'] ?? '')))));
+
+        Project::create([
             'slug' => $slug,
-            'code_id' => trim((string)($_POST['code_id'] ?? 'SYS.000 // ARCHITECTURE')),
-            'category' => trim((string)($_POST['category'] ?? 'Systems')),
-            'filter_tag' => trim((string)($_POST['filter_tag'] ?? 'systems')),
+            'code_id' => trim((string)($_POST['code_id'] ?? '')),
+            'category' => $category,
+            'filter_tag' => slugify($category),
             'title' => $title,
             'tagline' => trim((string)($_POST['tagline'] ?? '')),
             'environment' => trim((string)($_POST['environment'] ?? '')),
             'performance_metric' => trim((string)($_POST['performance_metric'] ?? '')),
-            'operational_status' => trim((string)($_POST['operational_status'] ?? 'Operational')),
+            'operational_status' => trim((string)($_POST['operational_status'] ?? 'Active')),
             'description' => trim((string)($_POST['description'] ?? '')),
-            'features_json' => array_values($features),
-            'code_filename' => trim((string)($_POST['code_filename'] ?? '')),
-            'code_snippet' => (string)($_POST['code_snippet'] ?? ''),
-            'technologies_json' => array_values($technologies),
+            'features_json' => json_encode($features),
+            'technologies_json' => json_encode($technologies),
             'github_url' => trim((string)($_POST['github_url'] ?? '')),
             'demo_url' => trim((string)($_POST['demo_url'] ?? '')),
+            'external_url' => trim((string)($_POST['external_url'] ?? '')),
+            'seo_title' => trim((string)($_POST['seo_title'] ?? '')),
+            'seo_description' => trim((string)($_POST['seo_description'] ?? '')),
             'featured_image' => $featuredImage,
+            'media_id' => $mediaId,
             'display_order' => (int)($_POST['display_order'] ?? 0),
             'is_featured' => isset($_POST['is_featured']) ? 1 : 0,
             'is_published' => isset($_POST['is_published']) ? 1 : 0,
         ]);
 
-        ActivityLog::record(AuthService::id(), 'PROJECT_CREATE', "Created project: {$title} (ID: {$id})");
-        flash('success', "Project \"{$title}\" created successfully.");
+        ActivityLog::record(AuthService::id(), 'PROJECT_CREATE', "Created project: {$title}");
+        flash('success', "Project '{$title}' created.");
         redirect('admin/projects');
     }
 
     public function edit(int|string $id): void
     {
-        $id = (int)$id;
-        $project = Project::find($id);
+        $project = Project::find((int)$id);
         if (!$project) {
             flash('error', 'Project not found.');
             redirect('admin/projects');
@@ -90,63 +92,56 @@ class ProjectsController
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.projects.edit', [
             'project' => $project,
-            'pageTitle' => 'Edit System Project: ' . $project['title']
+            'categories' => Project::CATEGORIES,
+            'statuses' => Project::STATUSES,
+            'pageTitle' => 'Administration',
         ], 'admin.layout');
     }
 
     public function update(int|string $id): void
     {
         $id = (int)$id;
-        $project = Project::find($id);
-        if (!$project) {
+        $existing = Project::find($id);
+        if (!$existing) {
             flash('error', 'Project not found.');
             redirect('admin/projects');
         }
 
-        $features = array_filter(array_map('trim', explode("\n", (string)($_POST['features_raw'] ?? ''))));
-        $technologies = array_filter(array_map('trim', explode(',', (string)($_POST['technologies_raw'] ?? ''))));
+        $title = trim((string)($_POST['title'] ?? $existing['title']));
+        $category = (string)($_POST['category'] ?? $existing['category']);
+        $slug = slugify((string)($_POST['slug'] ?? '') ?: $title);
+        [$featuredImage, $mediaId] = $this->resolveProjectImage($title, (string)($existing['featured_image'] ?? ''), !empty($existing['media_id']) ? (int)$existing['media_id'] : null);
 
-        $title = trim((string)($_POST['title'] ?? ''));
-        $slug = trim((string)($_POST['slug'] ?? '')) ?: slugify($title);
-
-        $featuredImage = trim((string)($_POST['featured_image'] ?? $project['featured_image']));
-
-        if (!empty($_FILES['image_file']['name'])) {
-            try {
-                $uploader = new UploadService();
-                $uploaded = $uploader->handleImageUpload($_FILES['image_file']);
-                $featuredImage = $uploaded['file_path'];
-            } catch (\Exception $e) {
-                flash('error', 'Image upload failure: ' . $e->getMessage());
-                redirect('admin/projects/' . $id . '/edit');
-            }
-        }
+        $features = array_values(array_filter(array_map('trim', explode("\n", (string)($_POST['features_text'] ?? '')))));
+        $technologies = array_values(array_filter(array_map('trim', explode(',', (string)($_POST['technologies_text'] ?? '')))));
 
         Project::update($id, [
             'slug' => $slug,
-            'code_id' => trim((string)($_POST['code_id'] ?? $project['code_id'])),
-            'category' => trim((string)($_POST['category'] ?? $project['category'])),
-            'filter_tag' => trim((string)($_POST['filter_tag'] ?? $project['filter_tag'])),
+            'code_id' => trim((string)($_POST['code_id'] ?? '')),
+            'category' => $category,
+            'filter_tag' => slugify($category),
             'title' => $title,
             'tagline' => trim((string)($_POST['tagline'] ?? '')),
             'environment' => trim((string)($_POST['environment'] ?? '')),
             'performance_metric' => trim((string)($_POST['performance_metric'] ?? '')),
-            'operational_status' => trim((string)($_POST['operational_status'] ?? 'Operational')),
+            'operational_status' => trim((string)($_POST['operational_status'] ?? 'Active')),
             'description' => trim((string)($_POST['description'] ?? '')),
-            'features_json' => array_values($features),
-            'code_filename' => trim((string)($_POST['code_filename'] ?? '')),
-            'code_snippet' => (string)($_POST['code_snippet'] ?? ''),
-            'technologies_json' => array_values($technologies),
+            'features_json' => json_encode($features),
+            'technologies_json' => json_encode($technologies),
             'github_url' => trim((string)($_POST['github_url'] ?? '')),
             'demo_url' => trim((string)($_POST['demo_url'] ?? '')),
+            'external_url' => trim((string)($_POST['external_url'] ?? '')),
+            'seo_title' => trim((string)($_POST['seo_title'] ?? '')),
+            'seo_description' => trim((string)($_POST['seo_description'] ?? '')),
             'featured_image' => $featuredImage,
+            'media_id' => $mediaId,
             'display_order' => (int)($_POST['display_order'] ?? 0),
             'is_featured' => isset($_POST['is_featured']) ? 1 : 0,
             'is_published' => isset($_POST['is_published']) ? 1 : 0,
         ]);
 
-        ActivityLog::record(AuthService::id(), 'PROJECT_UPDATE', "Updated project: {$title} (ID: {$id})");
-        flash('success', "Project \"{$title}\" updated successfully.");
+        ActivityLog::record(AuthService::id(), 'PROJECT_UPDATE', "Updated project: {$title}");
+        flash('success', "Project '{$title}' updated.");
         redirect('admin/projects');
     }
 
@@ -157,8 +152,36 @@ class ProjectsController
         if ($project) {
             Project::delete($id);
             ActivityLog::record(AuthService::id(), 'PROJECT_DELETE', "Deleted project: {$project['title']}");
-            flash('success', "Project deleted from database.");
+            flash('success', 'Project deleted.');
         }
         redirect('admin/projects');
+    }
+
+    private function resolveProjectImage(string $title, string $defaultPath = '', ?int $defaultMediaId = null): array
+    {
+        $path = trim((string)($_POST['featured_image'] ?? $defaultPath));
+        $mediaId = isset($_POST['media_id']) && $_POST['media_id'] !== '' ? (int)$_POST['media_id'] : $defaultMediaId;
+
+        if (!empty($_FILES['featured_image_file']['name']) && ($_FILES['featured_image_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            try {
+                $uploader = new UploadService();
+                $stored = $uploader->handleImageUpload($_FILES['featured_image_file']);
+                $mediaId = Media::create([
+                    'filename' => $stored['filename'],
+                    'original_name' => $stored['original_name'],
+                    'mime_type' => $stored['mime_type'],
+                    'file_size' => $stored['file_size'],
+                    'file_path' => $stored['file_path'],
+                    'alt_text' => $title,
+                    'caption' => '',
+                    'category' => 'project',
+                ]);
+                $path = $stored['file_path'];
+            } catch (\Throwable $e) {
+                flash('error', 'Image upload failed: ' . $e->getMessage());
+            }
+        }
+
+        return [$path, $mediaId];
     }
 }

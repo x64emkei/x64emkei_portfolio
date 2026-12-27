@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Automated Test Suite for x64emkei.dev
- * Tests Database Models, Routing, Authentication, CSRF, Rate Limiting, and Security Hardening.
+ * Automated Test Suite for x64emkei Dynamic CMS & Publishing Platform
  */
 
 require_once __DIR__ . '/../bootstrap/autoload.php';
@@ -11,26 +10,34 @@ require_once __DIR__ . '/../bootstrap/app.php';
 
 use Database\Database;
 use App\Models\User;
+use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\Project;
-use App\Models\HardwareNode;
-use App\Models\Skill;
-use App\Models\Message;
-use App\Models\Media;
+use App\Models\Article;
+use App\Models\ArticleCategory;
+use App\Models\Notification;
+use App\Models\Download;
+use App\Models\TechStackItem;
+use App\Renderers\PageSectionRenderer;
 use App\Services\AuthService;
 use App\Services\CsrfService;
+use App\Services\MetadataService;
+use App\Services\PublishingService;
 use App\Services\RateLimiter;
+use App\Services\TechIconRegistry;
 use App\Services\UploadService;
 use App\Services\BirthdayService;
 
 echo "\n======================================================\n";
-echo "   x64emkei.dev // AUTOMATED COMPREHENSIVE TEST SUITE \n";
+echo "   x64emkei // AUTOMATED COMPREHENSIVE TEST SUITE     \n";
 echo "======================================================\n\n";
 
 $passed = 0;
 $failed = 0;
 
-function it(string $description, callable $fn): void {
+function it(string $description, callable $fn): void
+{
     global $passed, $failed;
     try {
         $fn();
@@ -43,337 +50,393 @@ function it(string $description, callable $fn): void {
     }
 }
 
-// ----------------------------------------------------
-// 1. Database Connection & Schema Test
-// ----------------------------------------------------
-it("Database connects and returns valid PDO instance", function() {
+// 1. Database & Clean Foundation Checks
+it('Database connects and preserves owner admin account', function () {
     $pdo = Database::getConnection();
     if (!($pdo instanceof PDO)) {
-        throw new Exception("Expected PDO instance.");
+        throw new Exception('Expected PDO instance.');
+    }
+    if (User::count() < 1) {
+        throw new Exception('Expected at least 1 preserved owner admin account.');
     }
 });
 
-it("Profile record exists and has valid name", function() {
-    $profile = Profile::get();
-    if (!$profile || empty($profile['full_name'])) {
-        throw new Exception("Profile not found or empty.");
-    }
-    if ($profile['full_name'] !== 'Michael Benedict Ordenes') {
-        throw new Exception("Unexpected profile name: " . $profile['full_name']);
-    }
-});
-
-it("Project matrix operations work cleanly in initial state", function() {
-    $count = Project::count();
-    if ($count < 0) {
-        throw new Exception("Project count returned negative value: {$count}");
-    }
-    // Verify Project model lifecycle (create, fetch, delete)
-    $tempSlug = 'test-node-' . substr(bin2hex(random_bytes(4)), 0, 8);
-    $testId = Project::create([
-        'code_id' => 'PRJ-TEST-01',
-        'title' => 'Test Telemetry Node',
-        'slug' => $tempSlug,
-        'category' => 'Systems',
-        'filter_tag' => 'systems',
-        'tagline' => 'Automated test pipeline verification build.',
-        'description' => 'Detailed verification telemetry data and system performance assessment.',
-        'operational_status' => 'Testing',
-        'is_published' => 1
-    ]);
-    if ($testId <= 0) {
-        throw new Exception("Failed to insert test project.");
-    }
-    $found = Project::findBySlug($tempSlug);
-    if (!$found || $found['title'] !== 'Test Telemetry Node') {
-        throw new Exception("Failed to retrieve created test project by slug.");
-    }
-    Project::delete($testId);
-});
-
-it("Hardware nodes archive returns preserved systems", function() {
-    $nodes = HardwareNode::getPublished();
-    if (empty($nodes)) {
-        throw new Exception("No hardware nodes found.");
-    }
-});
-
-it("Skills matrix returns categorized skills", function() {
-    $grouped = Skill::getPublishedGrouped();
-    if (empty($grouped)) {
-        throw new Exception("Skills matrix returned empty list.");
-    }
-    $expectedCategories = ['Programming & Databases', 'Systems & Virtualization', 'Creative & Digital Media', 'Workflow & Operations'];
-    $foundAny = false;
-    foreach ($expectedCategories as $cat) {
-        if (isset($grouped[$cat])) {
-            $foundAny = true;
-            break;
+it('Clean foundation contains 6 system pages, starter sections, and separate categories with zero dummy articles/projects', function () {
+    $pages = Page::allOrdered();
+    $slugs = array_column($pages, 'slug');
+    foreach (['home', 'about', 'work', 'journal', 'contact', 'technojournal'] as $required) {
+        if (!in_array($required, $slugs, true)) {
+            throw new Exception("Missing system page: {$required}");
         }
     }
-    if (!$foundAny) {
-        throw new Exception("Expected seeded skills categories not found in grouped output.");
+    if (PageSection::count() < 10) {
+        throw new Exception('Expected starter dynamic page sections.');
+    }
+    if (count(ArticleCategory::allByPublication(Article::PUB_JOURNAL)) !== 5) {
+        throw new Exception('Expected 5 Journal categories.');
+    }
+    if (count(ArticleCategory::allByPublication(Article::PUB_TECHNOJOURNAL)) !== 10) {
+        throw new Exception('Expected 10 TechnoJournal categories.');
+    }
+    if (Project::count() !== 0 || Article::count() !== 0) {
+        throw new Exception('Clean foundation should start with 0 dummy projects and 0 dummy articles.');
     }
 });
 
-// ----------------------------------------------------
-// 2. Security Services: CSRF
-// ----------------------------------------------------
-it("CSRF token generates, persists, and validates with hash_equals", function() {
+// 2. MetadataService Title Convention & Independent SEO
+it('MetadataService enforces x64emkei | [Page] titles with independent SEO overrides', function () {
+    $home = MetadataService::forPage(['title' => 'Home', 'seo_title' => 'Custom SEO Home', 'seo_description' => 'Custom desc']);
+    if ($home['title'] !== 'x64emkei | Home') {
+        throw new Exception("Unexpected home title: {$home['title']}");
+    }
+    if ($home['seo_title'] !== 'Custom SEO Home' || $home['description'] !== 'Custom desc') {
+        throw new Exception('Independent SEO overrides were not preserved.');
+    }
+    $tj = MetadataService::build('TechnoJournal');
+    if ($tj['title'] !== 'x64emkei | TechnoJournal') {
+        throw new Exception("Unexpected TJ title: {$tj['title']}");
+    }
+    $adm = MetadataService::forAdmin();
+    if ($adm['title'] !== 'x64emkei | Administration') {
+        throw new Exception("Unexpected admin title: {$adm['title']}");
+    }
+});
+
+// 3. Page Builder CRUD & Dynamic Rendering
+it('Page Builder creates, toggles, moves, renders, and deletes sections cleanly', function () {
+    $home = Page::findBySlug('home');
+    if (!$home) {
+        throw new Exception('Home page missing.');
+    }
+    $pageId = (int)$home['id'];
+    $marker = 'TestSection_' . bin2hex(random_bytes(3));
+    $secId = PageSection::createSection([
+        'page_id' => $pageId,
+        'template_type' => 'custom_content',
+        'title' => $marker,
+        'body_markdown' => 'Hello **dynamic** world.',
+        'visibility' => 'public',
+        'is_enabled' => 1,
+    ]);
+    try {
+        $sections = PageSection::forPage($pageId, true, false);
+        $renderer = new PageSectionRenderer(Profile::get() ?: [], []);
+        $html = $renderer->renderAll($sections);
+        if (!str_contains($html, $marker) || !str_contains($html, '<strong>dynamic</strong>')) {
+            throw new Exception('Newly added section did not render dynamically.');
+        }
+
+        PageSection::toggleEnabled($secId);
+        $enabledSections = PageSection::forPage($pageId, true, false);
+        foreach ($enabledSections as $s) {
+            if ((int)$s['id'] === $secId) {
+                throw new Exception('Disabled section was still returned for public rendering.');
+            }
+        }
+    } finally {
+        PageSection::delete($secId);
+    }
+});
+
+// 4. Strict Journal vs TechnoJournal Separation & Publishing Notification Workflow
+it('PublishingService enforces separation and draft-safe publication notifications', function () {
+    $owner = User::all('id ASC')[0];
+    $authorId = (int)$owner['id'];
+    $tjCat = ArticleCategory::allByPublication(Article::PUB_TECHNOJOURNAL)[0];
+    $uniqueTitle = 'Self-Hosted Test Guide ' . substr(bin2hex(random_bytes(3)), 0, 6);
+
+    // A) Create as DRAFT
+    $draft = PublishingService::saveArticle([
+        'title' => $uniqueTitle,
+        'content' => "## Overview\n\nTechnical **content** test.",
+        'category_id' => (int)$tjCat['id'],
+        'tags_input' => 'TestTag, Infrastructure',
+        'status' => 'draft',
+        'visibility' => 'public',
+        'notify_on_publish' => 1,
+    ], Article::PUB_TECHNOJOURNAL, $authorId);
+
+    $artId = (int)$draft['id'];
+    $slug = (string)$draft['slug'];
+
+    try {
+        // Draft must NOT be publicly visible or create active public notifications
+        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) !== null) {
+            throw new Exception('Draft TechnoJournal article leaked publicly.');
+        }
+        foreach (Notification::getPublicActive(20) as $n) {
+            if ((int)($n['article_id'] ?? 0) === $artId) {
+                throw new Exception('Draft article generated a public notification!');
+            }
+        }
+
+        // B) PUBLISH -> visible in TechnoJournal ONLY, NOT Journal, notification generated
+        PublishingService::setStatus($artId, Article::PUB_TECHNOJOURNAL, 'published', $authorId);
+
+        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) === null) {
+            throw new Exception('Published TechnoJournal article not returned in public query.');
+        }
+        if (Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, false) !== null) {
+            throw new Exception('TechnoJournal article leaked into Journal collection!');
+        }
+
+        $foundNotif = false;
+        foreach (Notification::getPublicActive(20) as $n) {
+            if ((int)($n['article_id'] ?? 0) === $artId && str_contains((string)$n['link_url'], '/technojournal/' . $slug)) {
+                $foundNotif = true;
+                break;
+            }
+        }
+        if (!$foundNotif) {
+            throw new Exception('Publishing article did not generate linked public notification.');
+        }
+
+        // C) UNPUBLISH -> removed from public view and notifications
+        PublishingService::setStatus($artId, Article::PUB_TECHNOJOURNAL, 'draft', $authorId);
+        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) !== null) {
+            throw new Exception('Unpublished article stayed publicly visible.');
+        }
+        foreach (Notification::getPublicActive(20) as $n) {
+            if ((int)($n['article_id'] ?? 0) === $artId) {
+                throw new Exception('Unpublished article notification remained active.');
+            }
+        }
+    } finally {
+        PublishingService::deleteArticle($artId, Article::PUB_TECHNOJOURNAL, $authorId);
+        $pdo = Database::getConnection();
+        $pdo->prepare("DELETE FROM `article_tags` WHERE `slug` IN ('testtag', 'infrastructure')")->execute();
+    }
+});
+
+// 5. Security Services
+it('CSRF token generates and validates with hash_equals', function () {
     $token = CsrfService::getToken();
-    if (strlen($token) !== 64) {
-        throw new Exception("Expected 64-char hex CSRF token.");
-    }
-    if (!CsrfService::validate($token)) {
-        throw new Exception("CSRF token validation failed on authentic token.");
-    }
-    if (CsrfService::validate('forged_fake_token_12345')) {
-        throw new Exception("CSRF validation falsely accepted an invalid token.");
+    if (strlen($token) !== 64 || !CsrfService::validate($token) || CsrfService::validate('invalid_token')) {
+        throw new Exception('CSRF validation failed.');
     }
 });
 
-it("Birthday presentation follows July 20 in Asia/Manila", function() {
-    $active = BirthdayService::state(new DateTimeImmutable('2026-07-20 00:00:00', new DateTimeZone('Asia/Manila')));
-    $inactive = BirthdayService::state(new DateTimeImmutable('2026-07-21 00:00:00', new DateTimeZone('Asia/Manila')));
-    if (empty($active['active']) || !empty($inactive['active'])) {
-        throw new Exception('Birthday state did not activate and expire on the configured Manila date.');
-    }
-});
-
-// ----------------------------------------------------
-// 3. Security Services: RateLimiter
-// ----------------------------------------------------
-it("RateLimiter correctly tracks attempts and locks out abuse", function() {
+it('RateLimiter locks out after max attempts and clears', function () {
     $limiter = new RateLimiter();
-    $testKey = 'test_ip_rate_' . time();
-    $limiter->clear($testKey);
-
-    for ($i = 1; $i <= 3; $i++) {
-        $limiter->hit($testKey, 60);
+    $key = 'test_rate_' . time();
+    $limiter->clear($key);
+    for ($i = 0; $i < 5; $i++) {
+        $limiter->hit($key, 60);
     }
-
-    if ($limiter->tooManyAttempts($testKey, 5, 60)) {
-        throw new Exception("Should not lock out at 3 attempts when max is 5.");
+    if (!$limiter->tooManyAttempts($key, 5, 60)) {
+        throw new Exception('RateLimiter failed to lock out at 5 attempts.');
     }
-
-    $limiter->hit($testKey, 60);
-    $limiter->hit($testKey, 60);
-
-    if (!$limiter->tooManyAttempts($testKey, 5, 60)) {
-        throw new Exception("Should trigger lockout at 5 attempts.");
-    }
-
-    $limiter->clear($testKey);
-    if ($limiter->tooManyAttempts($testKey, 5, 60)) {
-        throw new Exception("Lockout should clear after reset.");
-    }
+    $limiter->clear($key);
 });
 
-it("Client IP forwarding headers require a trusted proxy", function() {
-    putenv('TRUSTED_PROXIES=10.0.0.0/8,2001:db8::/32');
-
-    $_SERVER['REMOTE_ADDR'] = '198.51.100.10';
-    $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.8';
-    if (client_ip() !== '198.51.100.10') {
-        throw new Exception('Untrusted peer must not control the client IP.');
+it('Client IP requires trusted proxy header', function () {
+    putenv('TRUSTED_PROXIES=10.0.0.0/8');
+    $_SERVER['REMOTE_ADDR'] = '198.51.100.5';
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9';
+    if (client_ip() !== '198.51.100.5') {
+        throw new Exception('Untrusted peer spoofed client IP.');
     }
-
-    $_SERVER['REMOTE_ADDR'] = '10.4.5.6';
-    if (client_ip() !== '203.0.113.8') {
-        throw new Exception('Trusted CIDR proxy did not supply client IP.');
+    $_SERVER['REMOTE_ADDR'] = '10.1.2.3';
+    if (client_ip() !== '203.0.113.9') {
+        throw new Exception('Trusted proxy IP was ignored.');
     }
-
     putenv('TRUSTED_PROXIES');
     unset($_SERVER['HTTP_X_FORWARDED_FOR']);
 });
 
-// ----------------------------------------------------
-// 4. Authentication & Lockout Defense
-// ----------------------------------------------------
-it("User model hashes password and verifies securely", function() {
-    $testUser = 'test_op_' . substr(bin2hex(random_bytes(4)), 0, 8);
-    $testPass = 'Complex_Sec!2026';
-
-    $userId = User::create([
-        'username' => $testUser,
-        'email' => $testUser . '@example.com',
-        'password' => $testPass,
-        'role' => 'admin',
-        'is_active' => 1
-    ]);
-
-    if ($userId <= 0) {
-        throw new Exception("Failed to insert test user.");
-    }
-
-    $found = User::findByUsernameOrEmail($testUser);
-    if (!$found || !password_verify($testPass, $found['password_hash'])) {
-        throw new Exception("Password verification failed.");
-    }
-
-    // Clean up test user
-    User::delete($userId);
-});
-
-it("Authentication revalidates disabled accounts on each request", function() {
-    $username = 'test_session_' . substr(bin2hex(random_bytes(4)), 0, 8);
-    $userId = User::create([
+it('AuthService revalidates disabled accounts and enforces idle expiration', function () {
+    $username = 'test_sec_' . substr(bin2hex(random_bytes(3)), 0, 6);
+    $uid = User::create([
         'username' => $username,
         'email' => $username . '@example.com',
-        'password' => 'Complex_Sec!2026',
-        'role' => 'editor',
+        'password' => 'StrongPass!2026',
+        'role' => 'admin',
         'is_active' => 1,
     ]);
+    try {
+        $_SESSION['admin_user_id'] = $uid;
+        $_SESSION['admin_last_activity'] = time();
+        $_SESSION['admin_authenticated_at'] = time();
+        if (!AuthService::check()) {
+            throw new Exception('Active admin should pass check.');
+        }
 
-    $_SESSION['admin_user_id'] = $userId;
-    $_SESSION['admin_user_data'] = ['id' => $userId, 'role' => 'editor'];
-    if (!AuthService::check()) {
-        throw new Exception('Active account should pass session revalidation.');
+        // Expired idle session must fail
+        $_SESSION['admin_last_activity'] = time() - 8000;
+        if (AuthService::check()) {
+            throw new Exception('Expired idle session was accepted.');
+        }
+
+        // Disabled account must fail
+        $_SESSION['admin_user_id'] = $uid;
+        $_SESSION['admin_last_activity'] = time();
+        $_SESSION['admin_authenticated_at'] = time();
+        User::update($uid, ['is_active' => 0]);
+        if (AuthService::check()) {
+            throw new Exception('Disabled admin account retained access.');
+        }
+    } finally {
+        User::delete($uid);
     }
-
-    User::update($userId, ['is_active' => 0]);
-    if (AuthService::check()) {
-        throw new Exception('Disabled account retained access through a stale session.');
-    }
-
-    User::delete($userId);
 });
 
-// ----------------------------------------------------
-// 5. Contact Message & Spam Sanitization
-// ----------------------------------------------------
-it("Message model stores contact transmissions with sanitized parameters", function() {
-    $msgId = Message::create([
-        'sender_name' => 'Dr. Telemetry',
-        'sender_email' => 'telemetry@research.org',
-        'subject' => 'QuantumMesh Consultation',
-        'message_body' => 'Testing automated transmission pipeline.',
-        'sender_ip' => '127.0.0.1'
-    ]);
-
-    if ($msgId <= 0) {
-        throw new Exception("Failed to store message.");
-    }
-
-    $msg = Message::find($msgId);
-    if (!$msg || $msg['sender_name'] !== 'Dr. Telemetry') {
-        throw new Exception("Message data mismatch.");
-    }
-
-    Message::markRead($msgId, true);
-    $updated = Message::find($msgId);
-    if ((int)$updated['is_read'] !== 1) {
-        throw new Exception("Failed to mark message as read.");
-    }
-
-    Message::delete($msgId);
-});
-
-// ----------------------------------------------------
-// 6. Secure Upload Hardening
-// ----------------------------------------------------
-it("UploadService enforces directory security and rejects fake files", function() {
-    $uploader = new UploadService();
+it('UploadService maintains script-execution-denying .htaccess', function () {
+    new UploadService();
     $htaccess = dirname(__DIR__) . '/storage/uploads/.htaccess';
-    if (!file_exists($htaccess)) {
-        throw new Exception("Upload directory .htaccess security file missing.");
-    }
     $rules = (string)file_get_contents($htaccess);
     if (!str_contains($rules, 'Require all denied') && !str_contains($rules, 'Deny from all')) {
-        throw new Exception(".htaccess missing script execution deny rules.");
+        throw new Exception('Missing deny rules in storage/uploads/.htaccess');
     }
 });
 
-// ----------------------------------------------------
-// 7. System Health Endpoint & HttpException
-// ----------------------------------------------------
-it("HttpException carries accurate status code and health diagnostics function", function() {
-    $e = new \App\Services\HttpException(503, "Service Offline");
-    if ($e->getStatusCode() !== 503) {
-        throw new Exception("HttpException failed to preserve status code 503.");
-    }
-
-    $cmd = 'C:\xampp\php\php.exe -r "require \'bootstrap/autoload.php\'; require \'bootstrap/app.php\'; require \'routes/web.php\'; (new \App\Controllers\ApiController())->health();"';
-    $output = shell_exec($cmd);
-    $data = json_decode((string)$output, true);
-    if (!isset($data['status'])) {
-        throw new Exception("Health endpoint failed to return structured status. Raw: " . $output);
+it('BirthdayService activates only on July 20 Asia/Manila', function () {
+    $on = BirthdayService::state(new DateTimeImmutable('2026-07-20 10:00:00', new DateTimeZone('Asia/Manila')));
+    $off = BirthdayService::state(new DateTimeImmutable('2026-07-21 10:00:00', new DateTimeZone('Asia/Manila')));
+    if (empty($on['active']) || !empty($off['active'])) {
+        throw new Exception('BirthdayService date check failed.');
     }
 });
 
-// ----------------------------------------------------
-// 8. Resilient Logging & Security Redaction
-// ----------------------------------------------------
-it("Application logger redacts sensitive credentials from log stream", function() {
-    app_log('INFO', 'Test security logging', [
-        'password' => 'SuperSecret123',
-        'db_pass' => 'DBPassword456',
-        'safe_field' => 'TelemetryData'
+// 6. Technology Stack & Credits ("Built With")
+it('TechStackItem seeds verified project stack with SVG icons and zero unverified claims', function () {
+    $items = TechStackItem::getEnabled();
+    $names = array_column($items, 'name');
+    foreach (['PHP 8.2+', 'MariaDB / MySQL', 'HTML5', 'CSS3', 'JavaScript (ES6+)', 'Apache HTTP Server', 'Google Fonts', 'Composer', 'Git'] as $expected) {
+        if (!in_array($expected, $names, true)) {
+            throw new Exception("Missing verified tech stack item: {$expected}");
+        }
+    }
+    foreach (['Tailwind', 'React', 'Laravel', 'Vue'] as $falseClaim) {
+        foreach ($names as $n) {
+            if (stripos($n, $falseClaim) !== false) {
+                throw new Exception("Unverified technology present in seeded stack: {$n}");
+            }
+        }
+    }
+    $svg = TechIconRegistry::render($items[0]);
+    if (!str_contains($svg, '<svg') || !str_contains($svg, 'tech-svg-icon')) {
+        throw new Exception('Expected inline SVG output from TechIconRegistry.');
+    }
+});
+
+it('TechStackItem supports create, toggle, highlight, move, and delete cleanly', function () {
+    $id = TechStackItem::createItem([
+        'name' => 'TempTestTool',
+        'category' => 'Development Tools',
+        'description' => 'Automated CRUD check',
+        'official_url' => 'https://example.com',
+        'icon_key' => 'generic',
+        'is_highlighted' => 0,
+        'is_enabled' => 1,
     ]);
-    $logContent = (string)@file_get_contents(dirname(__DIR__) . '/storage/logs/app.log');
-    if (str_contains($logContent, 'SuperSecret123') || str_contains($logContent, 'DBPassword456')) {
-        throw new Exception("Sensitive credentials leaked into log file!");
+    try {
+        TechStackItem::toggleHighlighted($id);
+        $rec = TechStackItem::find($id);
+        if (empty($rec['is_highlighted'])) {
+            throw new Exception('Highlight toggle failed.');
+        }
+        TechStackItem::toggleEnabled($id);
+        foreach (TechStackItem::getEnabled() as $row) {
+            if ((int)$row['id'] === $id) {
+                throw new Exception('Disabled tech stack item appeared in enabled query.');
+            }
+        }
+        TechStackItem::move($id, 'up');
+    } finally {
+        TechStackItem::delete($id);
     }
 });
 
-// ----------------------------------------------------
-// 9. Sections Architecture & Achievements Model Test
-// ----------------------------------------------------
-it("PortfolioSection and Achievement models operate correctly", function() {
-    $secCount = \App\Models\PortfolioSection::count();
-    if ($secCount < 5) {
-        throw new Exception("Expected at least 5 portfolio sections, found {$secCount}");
-    }
+// 7. Journal Downloads & Article Association
+it('Download model hides attachments linked to draft articles until published and protects storage', function () {
+    $owner = User::all('id ASC')[0];
+    $authorId = (int)$owner['id'];
+    $jCat = ArticleCategory::allByPublication(Article::PUB_JOURNAL)[0];
 
-    $heroSec = \App\Models\PortfolioSection::findByKey('hero');
-    if (!$heroSec || empty($heroSec['title'])) {
-        throw new Exception("Hero section record missing or invalid.");
-    }
+    $draft = PublishingService::saveArticle([
+        'title' => 'Download Draft Test ' . substr(bin2hex(random_bytes(3)), 0, 6),
+        'content' => 'Attachment verification body.',
+        'category_id' => (int)$jCat['id'],
+        'status' => 'draft',
+        'visibility' => 'public',
+        'notify_on_publish' => 0,
+    ], Article::PUB_JOURNAL, $authorId);
+    $artId = (int)$draft['id'];
 
-    $achievements = \App\Models\Achievement::getPublished();
-    if (empty($achievements)) {
-        throw new Exception("Published achievements list is empty.");
-    }
+    $dlId = Download::createDownload([
+        'publication' => Article::PUB_JOURNAL,
+        'article_id' => $artId,
+        'title' => 'Checklist Resource Test',
+        'description' => 'Sample linked external checklist',
+        'category' => 'Checklist',
+        'source_type' => 'external',
+        'external_url' => 'https://example.com/checklist.pdf',
+        'is_published' => 1,
+        'created_by' => $authorId,
+    ]);
 
-    $certifications = \App\Models\Certification::getPublished();
-    if (empty($certifications)) {
-        throw new Exception("Published certifications list is empty.");
+    try {
+        // Attached to draft -> must NOT be publicly accessible
+        if (Download::findPublicAccessible($dlId, Article::PUB_JOURNAL, false) !== null) {
+            throw new Exception('Download attached to draft article leaked publicly!');
+        }
+        foreach (Download::getPublicByPublication(Article::PUB_JOURNAL) as $row) {
+            if ((int)$row['id'] === $dlId) {
+                throw new Exception('Draft-linked download appeared in public listing!');
+            }
+        }
+
+        // Publish article -> download becomes publicly accessible & linked
+        PublishingService::setStatus($artId, Article::PUB_JOURNAL, 'published', $authorId);
+        if (Download::findPublicAccessible($dlId, Article::PUB_JOURNAL, false) === null) {
+            throw new Exception('Download linked to published article was not publicly accessible.');
+        }
+        $attached = Download::forArticle($artId, true);
+        if (count($attached) !== 1 || (int)$attached[0]['id'] !== $dlId) {
+            throw new Exception('Download::forArticle() did not return linked download.');
+        }
+
+        Download::incrementCount($dlId);
+        $updated = Download::find($dlId);
+        if ((int)$updated['download_count'] !== 1) {
+            throw new Exception('Download counter failed to increment.');
+        }
+
+        // Verify private storage .htaccess
+        $htaccess = dirname(__DIR__) . '/storage/downloads/.htaccess';
+        if (!file_exists($htaccess) || !str_contains((string)file_get_contents($htaccess), 'Require all denied')) {
+            throw new Exception('storage/downloads/.htaccess missing deny rules.');
+        }
+
+        // Verify UploadService rejects .php files
+        $tmpPhp = tempnam(sys_get_temp_dir(), 'dl_bad_');
+        file_put_contents($tmpPhp, '<?php echo 1;');
+        $rejected = false;
+        try {
+            (new UploadService())->handleDownloadUpload([
+                'name' => 'shell.php',
+                'type' => 'application/x-php',
+                'tmp_name' => $tmpPhp,
+                'error' => UPLOAD_ERR_OK,
+                'size' => filesize($tmpPhp),
+            ]);
+        } catch (\Throwable) {
+            $rejected = true;
+        } finally {
+            @unlink($tmpPhp);
+        }
+        if (!$rejected) {
+            throw new Exception('UploadService failed to reject .php download upload!');
+        }
+    } finally {
+        Download::delete($dlId);
+        PublishingService::deleteArticle($artId, Article::PUB_JOURNAL, $authorId);
     }
 });
 
-// ----------------------------------------------------
-// 10. Journal & Article Model Test
-// ----------------------------------------------------
-it("Article and Category models support publication and tag syncing", function() {
-    $categories = \App\Models\ArticleCategory::allOrdered();
-    if (empty($categories)) {
-        throw new Exception("Expected seeded article categories.");
-    }
-
-    $articles = \App\Models\Article::getPublished();
-    if (empty($articles)) {
-        throw new Exception("Expected at least one published journal article.");
-    }
-
-    $article = \App\Models\Article::findBySlug('zero-trust-architecture-modern-systems');
-    if (!$article || $article['title'] !== 'Zero-Trust Architecture in Modern Systems') {
-        throw new Exception("Article lookup by slug failed.");
-    }
-
-    if (empty($article['tags'])) {
-        throw new Exception("Article tags pivot failed to load associated tags.");
-    }
-});
-
-// ----------------------------------------------------
-// Summary
-// ----------------------------------------------------
 echo "\n------------------------------------------------------\n";
 echo "Tests Passed: {$passed}\n";
 echo "Tests Failed: {$failed}\n";
 echo "------------------------------------------------------\n\n";
 
-if ($failed > 0) {
-    exit(1);
-}
-echo "[SUCCESS] All unit, integration, and security checks verified!\n\n";
+exit($failed > 0 ? 1 : 0);

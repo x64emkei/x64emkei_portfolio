@@ -6,272 +6,287 @@ namespace App\Controllers;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\ArticleTag;
+use App\Models\Download;
+use App\Models\Page;
 use App\Models\Profile;
 use App\Models\SiteSetting;
-use App\Models\SocialLink;
-use App\Models\PortfolioSection;
+use App\Services\AuthService;
+use App\Services\MarkdownRenderer;
+use App\Services\MetadataService;
+use App\Services\UploadService;
 use App\Services\ViewRenderer;
 use App\Services\HttpException;
-use App\Services\MarkdownRenderer;
 
 class JournalController
 {
-    private function getCommonData(): array
+    private function common(): array
     {
-        $defaultProfile = [
-            'full_name' => 'Michael Benedict Ordenes',
-            'title' => 'Computer Science Student, IT Enthusiast & Developer',
-            'tagline' => 'Architecting resilient software systems and high-performance applications.',
-            'bio_short' => 'Computer Science student and systems developer.',
-            'bio_full' => '',
-            'avatar_url' => 'images/me_2.png',
-            'cover_url' => 'images/carousel-workspace.jpg',
-            'location' => 'Laguna, Philippines',
-            'availability_status' => 'Available for Systems & Web Engineering',
-            'resume_url' => '#contact',
-            'email' => 'mordenes@acm.org'
-        ];
-
-        try { $profile = Profile::get() ?: $defaultProfile; } catch (\Throwable) { $profile = $defaultProfile; }
+        try { $profile = Profile::get() ?: []; } catch (\Throwable) { $profile = []; }
         try { $settings = SiteSetting::getAllKeyed(); } catch (\Throwable) { $settings = []; }
-        try { $socialLinks = SocialLink::getPublished(); } catch (\Throwable) { $socialLinks = []; }
-        try { $sections = PortfolioSection::allKeyed(); } catch (\Throwable) { $sections = []; }
-        try { $manifestoArticle = Article::getManifesto() ?: self::getManifestoFallback(); } catch (\Throwable) { $manifestoArticle = self::getManifestoFallback(); }
+        try { $page = Page::findBySlug('journal') ?: ['title' => 'Journal', 'subtitle' => 'Personal reflections, essays, experiences, and editorial writing.']; } catch (\Throwable) {
+            $page = ['title' => 'Journal', 'subtitle' => 'Personal reflections, essays, experiences, and editorial writing.'];
+        }
+        try { $categories = ArticleCategory::withPublishedCount(Article::PUB_JOURNAL); } catch (\Throwable) { $categories = []; }
+        try { $tags = ArticleTag::allWithPublishedCount(Article::PUB_JOURNAL); } catch (\Throwable) { $tags = []; }
+        try { $archiveMonths = Article::getArchiveMonths(Article::PUB_JOURNAL); } catch (\Throwable) { $archiveMonths = []; }
 
         return [
             'profile' => $profile,
             'settings' => $settings,
-            'socialLinks' => $socialLinks,
-            'sections' => $sections,
-            'manifestoArticle' => $manifestoArticle,
-            'activeNav' => 'journal'
+            'journalPage' => $page,
+            'categories' => $categories,
+            'tags' => $tags,
+            'archiveMonths' => $archiveMonths,
+            'activeNav' => 'journal',
         ];
     }
+
     public function index(): void
     {
-        $page = max(1, (int)($_GET['page'] ?? 1));
-        $perPage = 6;
-        $offset = ($page - 1) * $perPage;
+        $ctx = $this->common();
+        $pageNum = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 8;
+        $offset = ($pageNum - 1) * $perPage;
+        $search = trim((string)($_GET['q'] ?? ''));
 
         $articles = [];
+        $featured = null;
         $total = 0;
-        $categories = [];
-        $tags = [];
-        $featured = [];
 
-        $search = trim((string)($_GET['q'] ?? ''));
         try {
             if ($search !== '') {
-                $articles = Article::search($search, 20);
+                $articles = Article::searchByPublication(Article::PUB_JOURNAL, $search, 30);
                 $total = count($articles);
             } else {
-                $articles = Article::getPublished($perPage, $offset);
-                $total = Article::countPublished();
+                $featuredList = Article::getFeaturedByPublication(Article::PUB_JOURNAL, 1);
+                $featured = $featuredList[0] ?? null;
+                $articles = Article::getPublishedByPublication(Article::PUB_JOURNAL, $perPage, $offset);
+                $total = Article::countPublishedByPublication(Article::PUB_JOURNAL);
             }
-
-            $categories = ArticleCategory::withArticleCount();
-            $tags = ArticleTag::allOrdered();
-            $featured = Article::getFeatured(3);
         } catch (\Throwable) {
             $articles = [];
-            $total = 0;
-            $categories = [];
-            $tags = [];
-            $featured = [];
         }
 
         $totalPages = max(1, (int)ceil($total / $perPage));
+        $meta = MetadataService::forPage($ctx['journalPage'], $ctx['settings'], $ctx['profile']);
 
         $renderer = new ViewRenderer();
-        $data = array_merge($this->getCommonData(), [
-            'articles' => $articles,
-            'categories' => $categories,
-            'tags' => $tags,
+        echo $renderer->render('public.journal.index', array_merge($ctx, [
             'featured' => $featured,
+            'articles' => $articles,
             'search' => $search,
-            'currentPage' => $page,
+            'currentPage' => $pageNum,
             'totalPages' => $totalPages,
             'totalArticles' => $total,
-            'pageTitle' => 'Journal & Articles // x64emkei.dev',
-            'metaDesc' => 'Technical writeups, systems architecture analysis, and software development insights by Michael Benedict Ordenes.'
-        ]);
-        echo $renderer->render('public.journal.index', $data);
+            'journalNav' => 'latest',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
     }
 
-    public function manifesto(): void
+    public function archive(): void
     {
-        $this->show('my-ai-manifesto');
-    }
+        $ctx = $this->common();
+        $ym = trim((string)($_GET['month'] ?? ''));
+        $ymFilter = preg_match('/^\d{4}-\d{2}$/', $ym) === 1 ? $ym : null;
 
-    public function blog(): void
-    {
-        $this->filterSection('blog', 'Articles');
-    }
-
-    public function tutorials(): void
-    {
-        $this->filterSection('tutorials', 'Guides');
-    }
-
-    public function technicalNotes(): void
-    {
-        $this->filterSection('technical-notes', 'Notes');
-    }
-
-    public function research(): void
-    {
-        $this->filterSection('research', 'Research');
-    }
-
-    private function filterSection(string $type, string $sectionTitle): void
-    {
         $articles = [];
-        $categories = [];
-        $tags = [];
-        $featured = [];
-
         try {
-            $slugMap = [
-                'blog' => 'systems-architecture',
-                'tutorials' => 'full-stack-engineering',
-                'technical-notes' => 'cybersecurity-zero-trust',
-                'research' => 'hardware-diagnostics'
-            ];
-
-            $targetCategory = $slugMap[$type] ?? $type;
-            $category = ArticleCategory::findBySlug($targetCategory);
-            if ($category) {
-                $articles = Article::getByCategory((int)$category['id'], 20);
-            } else {
-                $articles = Article::search($type, 20);
-            }
-
-            $categories = ArticleCategory::withArticleCount();
-            $tags = ArticleTag::allOrdered();
-            $featured = Article::getFeatured(3);
+            $articles = Article::getPublishedByPublication(Article::PUB_JOURNAL, 100, 0, $ymFilter);
         } catch (\Throwable) {
             $articles = [];
         }
 
+        $meta = MetadataService::build('Journal Archive', [
+            'settings' => $ctx['settings'],
+            'profile' => $ctx['profile'],
+            'description' => 'Chronological archive of personal writing and editorial entries on x64emkei Journal.',
+        ]);
+
         $renderer = new ViewRenderer();
-        $data = array_merge($this->getCommonData(), [
+        echo $renderer->render('public.journal.archive', array_merge($ctx, [
             'articles' => $articles,
-            'categories' => $categories,
-            'tags' => $tags,
-            'featured' => $featured,
-            'search' => '',
-            'activeSection' => $type,
-            'currentPage' => 1,
-            'totalPages' => 1,
-            'totalArticles' => count($articles),
-            'pageTitle' => $sectionTitle . ' // Journal',
-            'metaDesc' => "Articles, guides, and notes about {$sectionTitle}."
-        ]);
-        echo $renderer->render('public.journal.index', $data);
-    }
-
-    public function show(string $slug): void
-    {
-        $article = null;
-        $categories = [];
-        $related = [];
-
-        try {
-            $article = Article::findBySlug($slug);
-        } catch (\Throwable) {
-            $article = null;
-        }
-
-        if (!$article && ($slug === 'my-ai-manifesto' || $slug === 'ai-manifesto')) {
-            $article = self::getManifestoFallback();
-        }
-
-        if (!$article || (($article['status'] ?? 'published') !== 'published' && !\App\Services\AuthService::check())) {
-            throw new HttpException(404, "Transmission '{$slug}' could not be located in journal archives.");
-        }
-
-        try {
-            $categories = ArticleCategory::withArticleCount();
-            $related = Article::getByCategory((int)($article['category_id'] ?? 1), 4);
-            $related = array_filter($related, fn($a) => (int)$a['id'] !== (int)($article['id'] ?? 0));
-        } catch (\Throwable) {
-            $categories = [];
-            $related = [];
-        }
-
-        $renderer = new ViewRenderer();
-        $data = array_merge($this->getCommonData(), [
-            'article' => $article,
-            'articleContentHtml' => MarkdownRenderer::render((string)($article['content'] ?? '')),
-            'categories' => $categories,
-            'related' => $related,
-            'pageTitle' => ($article['seo_title'] ?: $article['title']) . ' // x64emkei.dev',
-            'metaDesc' => $article['seo_description'] ?: ($article['excerpt'] ?: substr(strip_tags($article['content']), 0, 160))
-        ]);
-        echo $renderer->render('public.journal.show', $data);
-    }
-
-    public static function getManifestoFallback(): array
-    {
-        return [
-            'id' => 1,
-            'author_id' => 1,
-            'category_id' => 1,
-            'category_name' => 'Philosophy & Professional Ethics',
-            'category_slug' => 'philosophy-ethics',
-            'title' => 'My AI Manifesto: A Personal Position on AI, Human Skill, and Responsible Progress',
-            'slug' => 'my-ai-manifesto',
-            'excerpt' => 'A personal position on AI, human skill, and responsible progress by Michael Benedict Ordenes. Principles guiding learning, craft, professional development, and Filipino technological opportunity.',
-            'content' => "# My AI Manifesto: A Personal Position on AI, Human Skill, and Responsible Progress\n\n**Author:** Michael Benedict Ordenes  \n**Source:** AI Manifesto v1.0 section in the portfolio website  \n\n---\n\n## PREAMBLE\n\nArtificial intelligence is becoming part of the way people learn, work, create, and solve problems. As a student preparing for a professional career in technology, its presence is impossible to ignore.\n\nThere is excitement in what AI can accomplish, but there is also a responsibility to understand what should remain distinctly human.\n\nThis manifesto represents the principles that will guide my relationship with AI—not as something to fear or reject, but as something to understand, use responsibly, and keep in its proper place.\n\n---\n\n## I. AI IS A TOOL, NOT A SUBSTITUTE FOR SKILL\n\nAI should remain a tool for developing and extending human capability.\n\nAs a student, learning should not be reduced to asking an AI for an answer. The purpose of education is not simply to produce an output, but to develop the ability to understand, reason, create, solve problems, and make decisions independently.\n\n* **TOOL.ASSIST — Assistance:** AI can help explain a difficult concept, suggest an approach, assist with code, or provide another perspective.\n* **HUMAN.SKILL — Mastery:** Years of studying, practicing, experimenting, failing, and gaining experience cannot be equated to writing an effective prompt in minutes.\n\n> **CORE PRINCIPLE:**  \n> The value of professional skill lies not only in producing an output, but in understanding why it works, whether it is correct, how it can be improved, and what consequences follow from using it.\n\n---\n\n## II. HUMAN CREATIVITY STILL MATTERS\n\nHuman capability enhanced by AI.\n\nMuch of what AI can produce is connected to knowledge and creative work that originated from people. Art, writing, programming, research, engineering, design, and other forms of human work have contributed to the knowledge from which modern AI systems derive their capabilities.\n\n* **CRAFT / TASTE:** A person who has spent years developing a craft possesses something that cannot be reduced to a prompt: experience. That experience shapes judgment, taste, intuition, creativity, and the ability to recognize possibilities that may not be immediately apparent.\n* **MANDATE:** The goal should not be to choose between humans and AI. The goal must be human capability enhanced by AI.\n\n---\n\n## III. AI SHOULD STRENGTHEN PROFESSIONAL DEVELOPMENT\n\nCompetence over dependency.\n\nA strong professional should be capable of working with AI without becoming dependent upon it. That means developing the fundamentals:\n\n1. Understanding the code behind the abstraction.\n2. Understanding the reasoning behind the answer.\n3. Knowing when an AI-generated solution is wrong or hallucinated.\n4. Being able to independently verify and validate information.\n5. Being capable of solving a problem even when the tool is unavailable.\n\n---\n\n## IV. RESPONSIBILITY CANNOT BE AUTOMATED\n\nAccountability remains human.\n\nAI can generate an answer, but it cannot carry professional responsibility for that answer. When AI contributes to a project, the human using it remains responsible for the final result.\n\n> **CRITICAL ETHICAL AXIOM:**  \n> This principle is especially important in professional environments where mistakes can affect people, organizations, finances, privacy, security, or public welfare.\n> \n> AI should therefore be questioned, tested, and verified rather than blindly trusted. The presence of an AI system should never become an excuse for avoiding accountability.\n\n---\n\n## V. TECHNOLOGY SHOULD CREATE OPPORTUNITIES\n\nProgress measured by opportunities created for communities.\n\n### Policy & Investment / PAX Silica\nLarge technological investments such as PAX Silica must create tangible opportunities for workers, students, researchers, and local industries.\n\n* High-quality tech careers and jobs\n* Knowledge and technology transfer\n* Opportunities for Filipino talent\n* Resilient economic growth\n\n> **FILIPINO GUIDING MAXIM:**  \n> *\"Walang dapat agrabyado; lahat dapat may pagkakataong makinabang.\"*\n\n---\n\n## VI. A FUTURE WHERE PEOPLE BECOME MORE CAPABLE\n\nExpanding human capability rather than rendering people disposable.\n\n* **Stale Question:** \"What jobs can be replaced?\"\n* **Generative Question:** \"What new capabilities and opportunities can be created?\"\n\n### Potential Benefits:\n* **Students** → Understand complex concepts deeper\n* **Developers** → Explore solutions and build resilient code\n* **Researchers** → Analyze data and synthesize insights\n* **Citizens** → Benefit from efficient, transparent services\n\n---\n\n## VII. PROGRESS MUST COME WITH RESPONSIBLE GOVERNANCE\n\nDeveloping talent, transparency, and public responsibility.\n\nFor the Philippines, technological development should not simply mean becoming a market for technologies developed elsewhere. It must mean developing Filipino talent and capability.\n\n* **Students** → Opportunities to learn and innovate\n* **Professionals** → Opportunities to work with dignity\n* **Researchers** → Resources to contribute to global science\n* **Communities** → Equitable access to technological benefits\n\nGood governance allows innovation to flourish while ensuring that the benefits of progress reach the people who make that progress possible.\n\n---\n\n## VIII. THE PROFESSIONAL I ASPIRE TO BECOME\n\nCore Principles & Creed\n\n### The Foundation Begins As A Student:\n1. Learn the fundamentals thoroughly.\n2. Develop genuine, independent skills.\n3. Use AI without becoming dependent on it.\n4. Question and verify outputs rigorously.\n5. Use technological knowledge to create opportunities for others.\n\n### x64emkei // CREED:\n* AI should make people more capable, not more disposable.\n* Human skill should be strengthened, not devalued.\n* Technology should create opportunities, not merely eliminate them.\n* Innovation should serve people, not leave them behind.\n* Professional competence should always remain greater than the ability to simply operate a tool.",
-            'featured_image' => 'images/carousel-workspace.jpg',
-            'seo_title' => 'My AI Manifesto // Michael Benedict Ordenes',
-            'seo_description' => 'A personal position on AI, human skill, and responsible progress by Michael Benedict Ordenes.',
-            'is_featured' => 1,
-            'status' => 'published',
-            'published_at' => '2024-03-01 00:00:00',
-            'tags' => ['AI Ethics', 'Engineering Philosophy', 'Human Skill', 'Professional Development']
-        ];
+            'selectedMonth' => $ymFilter,
+            'journalNav' => 'archive',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
     }
 
     public function category(string $slug): void
     {
-        $category = ArticleCategory::findBySlug($slug);
+        $ctx = $this->common();
+        $category = ArticleCategory::findBySlugAndPublication(Article::PUB_JOURNAL, $slug);
         if (!$category) {
-            throw new HttpException(404, "Category archive '{$slug}' not found.");
+            throw new HttpException(404, "Journal category '{$slug}' was not found.");
         }
 
-        $articles = Article::getByCategory((int)$category['id'], 20);
-        $categories = ArticleCategory::withArticleCount();
+        $pageNum = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 10;
+        $offset = ($pageNum - 1) * $perPage;
+        $articles = Article::getByCategoryForPublication(Article::PUB_JOURNAL, (int)$category['id'], $perPage, $offset);
+        $total = Article::countByCategoryForPublication(Article::PUB_JOURNAL, (int)$category['id']);
+        $totalPages = max(1, (int)ceil($total / $perPage));
+
+        $meta = MetadataService::build('Journal — ' . $category['name'], [
+            'settings' => $ctx['settings'],
+            'profile' => $ctx['profile'],
+            'description' => (string)($category['description'] ?: "Entries filed under {$category['name']} on x64emkei Journal."),
+        ]);
 
         $renderer = new ViewRenderer();
-        $data = array_merge($this->getCommonData(), [
+        echo $renderer->render('public.journal.category', array_merge($ctx, [
             'category' => $category,
             'articles' => $articles,
-            'categories' => $categories,
-            'pageTitle' => "Category: {$category['name']} // Journal",
-            'metaDesc' => $category['description'] ?: "Articles categorized under {$category['name']}."
-        ]);
-        echo $renderer->render('public.journal.category', $data);
+            'currentPage' => $pageNum,
+            'totalPages' => $totalPages,
+            'journalNav' => 'categories',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
     }
 
     public function tag(string $slug): void
     {
+        $ctx = $this->common();
         $tag = ArticleTag::findBySlug($slug);
         if (!$tag) {
-            throw new HttpException(404, "Tag archive '{$slug}' not found.");
+            throw new HttpException(404, "Journal tag '{$slug}' was not found.");
         }
 
-        $articles = Article::getByTag((int)$tag['id'], 20);
-        $categories = ArticleCategory::withArticleCount();
+        $articles = Article::getByTagForPublication(Article::PUB_JOURNAL, (int)$tag['id'], 30, 0);
+        $meta = MetadataService::build('Journal Tag: ' . $tag['name'], [
+            'settings' => $ctx['settings'],
+            'profile' => $ctx['profile'],
+            'description' => "Journal entries tagged {$tag['name']}.",
+        ]);
 
         $renderer = new ViewRenderer();
-        $data = array_merge($this->getCommonData(), [
+        echo $renderer->render('public.journal.tag', array_merge($ctx, [
             'tag' => $tag,
             'articles' => $articles,
-            'categories' => $categories,
-            'pageTitle' => "Tag: {$tag['name']} // Journal",
-            'metaDesc' => "Articles tagged with #{$tag['name']}."
+            'journalNav' => 'latest',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
+    }
+
+    public function show(string $slug): void
+    {
+        $ctx = $this->common();
+        $isAdmin = AuthService::check();
+        $article = Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, $isAdmin);
+
+        if (!$article) {
+            throw new HttpException(404, "Journal entry '{$slug}' could not be found.");
+        }
+
+        $isPreview = ($article['status'] ?? '') !== 'published'
+            || ($article['visibility'] ?? 'public') !== 'public'
+            || (!empty($article['published_at']) && strtotime((string)$article['published_at']) > time());
+
+        if ($isPreview && !$isAdmin) {
+            throw new HttpException(404, "Journal entry '{$slug}' could not be found.");
+        }
+
+        $related = [];
+        try {
+            $related = Article::getRelated(Article::PUB_JOURNAL, (int)$article['id'], !empty($article['category_id']) ? (int)$article['category_id'] : null, 3);
+        } catch (\Throwable) {
+            $related = [];
+        }
+
+        $articleDownloads = [];
+        try {
+            $articleDownloads = Download::forArticle((int)$article['id'], !$isPreview);
+        } catch (\Throwable) {
+            $articleDownloads = [];
+        }
+
+        $meta = MetadataService::forArticle($article, $ctx['settings'], $ctx['profile']);
+        if ($isPreview) {
+            $meta['robots'] = 'noindex, nofollow';
+        }
+
+        $renderer = new ViewRenderer();
+        echo $renderer->render('public.journal.show', array_merge($ctx, [
+            'article' => $article,
+            'articleContentHtml' => MarkdownRenderer::render((string)($article['content'] ?? '')),
+            'articleDownloads' => $articleDownloads,
+            'related' => $related,
+            'isPreview' => $isPreview,
+            'journalNav' => 'latest',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
+    }
+
+    public function downloads(): void
+    {
+        $ctx = $this->common();
+        $category = trim((string)($_GET['category'] ?? ''));
+        $catFilter = $category !== '' ? $category : null;
+        $search = trim((string)($_GET['q'] ?? ''));
+
+        $downloads = [];
+        $downloadCategories = [];
+        try {
+            $downloads = Download::getPublicByPublication(Article::PUB_JOURNAL, $catFilter, $search);
+            $downloadCategories = Download::categoriesForPublic(Article::PUB_JOURNAL);
+        } catch (\Throwable) {
+            $downloads = [];
+            $downloadCategories = [];
+        }
+
+        $meta = MetadataService::build('Journal Downloads', [
+            'settings' => $ctx['settings'],
+            'profile' => $ctx['profile'],
+            'description' => 'Downloadable guides, checklists, templates, documents, and attachments associated with x64emkei Journal articles.',
         ]);
-        echo $renderer->render('public.journal.tag', $data);
+
+        $renderer = new ViewRenderer();
+        echo $renderer->render('public.journal.downloads', array_merge($ctx, [
+            'downloads' => $downloads,
+            'downloadCategories' => $downloadCategories,
+            'selectedCategory' => $catFilter ?? '',
+            'dlSearch' => $search,
+            'journalNav' => 'downloads',
+            'meta' => $meta,
+        ]), 'public.journal.layout');
+    }
+
+    public function downloadFile(int|string $id): void
+    {
+        $dl = Download::findPublicAccessible((int)$id, Article::PUB_JOURNAL, AuthService::check());
+        if (!$dl) {
+            throw new HttpException(404, 'The requested download could not be found.');
+        }
+
+        Download::incrementCount((int)$dl['id']);
+
+        if (($dl['source_type'] ?? 'upload') === 'external') {
+            $target = trim((string)($dl['external_url'] ?? ''));
+            if ($target === '' || preg_match('#^https?://#i', $target) !== 1) {
+                throw new HttpException(404, 'External download link is invalid.');
+            }
+            header('Location: ' . $target, true, 302);
+            exit;
+        }
+
+        $uploader = new UploadService();
+        $baseDir = realpath($uploader->getDownloadsDir());
+        $filename = basename((string)($dl['filename'] ?? ''));
+        $fullPath = ($baseDir !== false && $filename !== '') ? realpath($baseDir . DIRECTORY_SEPARATOR . $filename) : false;
+
+        if ($baseDir === false || $fullPath === false || !is_file($fullPath) || !str_starts_with($fullPath, $baseDir)) {
+            throw new HttpException(404, 'File is no longer available on disk.');
+        }
+
+        $downloadName = basename((string)($dl['original_name'] ?: $filename));
+        $downloadName = preg_replace('/[^\w.\- ]+/u', '_', $downloadName) ?: 'download';
+        $mime = (string)($dl['mime_type'] ?: 'application/octet-stream');
+
+        header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+        header('Content-Length: ' . filesize($fullPath));
+        header('Cache-Control: private, must-revalidate');
+        readfile($fullPath);
+        exit;
     }
 }

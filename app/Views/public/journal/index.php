@@ -1,149 +1,151 @@
 <?php
-$secHelper = new \App\Renderers\SectionRenderer($sections ?? []);
-$secJournal = $secHelper->getSection('journal');
-$activeSub = $activeSub ?? 'blog';
+$hasSearch = trim((string)($search ?? '')) !== '';
+$listArticles = $articles ?? [];
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($pageTitle ?? 'Journal & Articles // x64emkei.dev') ?></title>
-    <?php $seoTitle = $pageTitle ?? 'Journal & Articles // x64emkei.dev'; $seoDesc = $metaDesc ?? 'Journal & Articles by Michael Benedict Ordenes'; require dirname(__DIR__) . '/partials/seo_head.php'; ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= asset('style.css') ?>">
-</head>
-<body>
-    <a class="skip-link" href="#mainContent">Skip to main content</a>
+<?php if ($hasSearch): ?>
+    <div class="journal-filter-banner">
+        <span>Search results for <strong>&ldquo;<?= e($search) ?>&rdquo;</strong> (<?= count($listArticles) ?>)</span>
+        <a href="<?= e(url('journal')) ?>">Clear search</a>
+    </div>
+<?php elseif (!empty($featured) && ($currentPage ?? 1) === 1):
+    $featImg = trim((string)($featured['featured_image'] ?? ''));
+    $featDate = !empty($featured['published_at']) ? date('F j, Y', strtotime((string)$featured['published_at'])) : '';
+?>
+    <article class="journal-featured">
+        <?php if ($featImg !== ''): ?>
+            <a href="<?= e(url('journal/' . $featured['slug'])) ?>" class="journal-featured-media">
+                <img src="<?= e(preg_match('#^https?://#i', $featImg) ? $featImg : asset($featImg)) ?>" alt="<?= e($featured['title']) ?>" loading="eager" decoding="async">
+            </a>
+        <?php endif; ?>
+        <div class="journal-featured-body">
+            <div class="journal-meta-line">
+                <span class="journal-kicker">Featured</span>
+                <?php if (!empty($featured['category_name'])): ?>
+                    <a href="<?= e(url('journal/category/' . $featured['category_slug'])) ?>" class="journal-cat-link"><?= e($featured['category_name']) ?></a>
+                <?php endif; ?>
+                <?php if ($featDate !== ''): ?><time datetime="<?= e(date('c', strtotime((string)$featured['published_at']))) ?>"><?= e($featDate) ?></time><?php endif; ?>
+                <span><?= (int)($featured['reading_time_minutes'] ?? 1) ?> min read</span>
+            </div>
+            <h2 class="journal-featured-title">
+                <a href="<?= e(url('journal/' . $featured['slug'])) ?>"><?= e($featured['title']) ?></a>
+            </h2>
+            <?php if (!empty($featured['excerpt'])): ?>
+                <p class="journal-featured-excerpt"><?= e($featured['excerpt']) ?></p>
+            <?php endif; ?>
+            <a href="<?= e(url('journal/' . $featured['slug'])) ?>" class="journal-read-link">Read entry &rarr;</a>
+        </div>
+    </article>
+<?php endif; ?>
 
-    <?php require __DIR__ . '/../partials/header_nav.php'; ?>
+<div class="journal-grid-layout">
+    <section class="journal-feed" aria-label="Latest Journal Entries">
+        <div class="journal-section-label">
+            <?= $hasSearch ? 'Matching Entries' : 'Latest Entries' ?>
+        </div>
 
-    <main class="main-content" id="mainContent" tabindex="-1">
-        <div class="view-wrapper">
-            <div class="page-container" data-initial-section="<?= e($activeSub) ?>">
-                <!-- Non-Card Open Console Header -->
-                <header class="console-page-header">
-                    <div class="console-page-header-copy">
-                        <nav class="console-breadcrumb" aria-label="Breadcrumb">
-                            <a href="<?= url('/') ?>">Home</a>
-                            <span>/</span>
-                            <a href="<?= url('journal') ?>">Journal</a>
-                            <span>/</span>
-                            <span class="current" id="breadcrumbActiveSection">Articles &amp; Guides</span>
-                        </nav>
-                        <h1 class="console-page-title"><?= e($secJournal['title'] ?: 'Journal') ?></h1>
-                        <p class="console-page-desc">Technical essays, systems engineering notes, guides, and reflections on responsible computing.</p>
-                    </div>
-                    <div class="console-page-actions">
-                        <a href="<?= url('journal/ai-manifesto') ?>" class="btn btn-primary" style="text-decoration: none;">Read AI Principles</a>
-                    </div>
-                </header>
-
-                <!-- Clean Underline Tab Navigation -->
-                <div class="subnav-tabs" aria-label="Journal sections">
-                    <a href="#blog" class="subnav-btn section-anchor-link active" data-target-section="blog">Articles</a>
-                    <a href="#tutorials" class="subnav-btn section-anchor-link" data-target-section="tutorials">Guides</a>
-                    <a href="#technical-notes" class="subnav-btn section-anchor-link" data-target-section="technical-notes">Notes</a>
-                    <a href="#research" class="subnav-btn section-anchor-link" data-target-section="research">Research</a>
-                    <a href="#ai-manifesto" class="subnav-btn section-anchor-link subnav-btn-featured" data-target-section="ai-manifesto">AI Principles</a>
-                </div>
-
-                <!-- 1. ARTICLES (Non-Card Tailscale-Style Hairline Index) -->
-                <section id="blog" class="content-section console-section" data-section-name="Blog and Articles">
-                    <div class="console-section-head">
-                        <div>
-                            <h2 class="console-section-title">Published Articles</h2>
-                            <p class="console-section-sub">Long-form technical writeups and architecture essays.</p>
+        <?php if (empty($listArticles)): ?>
+            <div class="journal-empty">
+                <h2><?= $hasSearch ? 'No matching entries found' : 'The Journal is ready for its first entry' ?></h2>
+                <p><?= $hasSearch ? 'Try another search term or browse categories.' : 'Personal reflections, essays, and editorial entries published here will appear in this reading feed.' ?></p>
+            </div>
+        <?php else: ?>
+            <div class="journal-article-list">
+                <?php foreach ($listArticles as $art):
+                    $img = trim((string)($art['featured_image'] ?? ''));
+                    $date = !empty($art['published_at']) ? date('F j, Y', strtotime((string)$art['published_at'])) : '';
+                ?>
+                <article class="journal-entry-card">
+                    <div class="journal-entry-content">
+                        <div class="journal-meta-line">
+                            <?php if (!empty($art['category_name'])): ?>
+                                <a href="<?= e(url('journal/category/' . $art['category_slug'])) ?>" class="journal-cat-link"><?= e($art['category_name']) ?></a>
+                            <?php endif; ?>
+                            <?php if ($date !== ''): ?><time datetime="<?= e(date('c', strtotime((string)$art['published_at']))) ?>"><?= e($date) ?></time><?php endif; ?>
+                            <span><?= (int)($art['reading_time_minutes'] ?? 1) ?> min read</span>
                         </div>
-                        <span class="console-count-pill"><?= count($articles ?? []) ?> articles</span>
-                    </div>
-
-                    <?php if (empty($articles)): ?>
-                        <div class="console-list">
-                            <div class="console-row console-row-2col">
-                                <div>
-                                    <div class="console-row-title">No published articles yet</div>
-                                    <div class="console-row-sub">Articles and technical notes will appear here as soon as they are published.</div>
-                                </div>
-                                <div class="console-row-meta">Coming soon</div>
+                        <h3 class="journal-entry-title">
+                            <a href="<?= e(url('journal/' . $art['slug'])) ?>"><?= e($art['title']) ?></a>
+                        </h3>
+                        <?php if (!empty($art['excerpt'])): ?>
+                            <p class="journal-entry-excerpt"><?= e($art['excerpt']) ?></p>
+                        <?php endif; ?>
+                        <?php if (!empty($art['tags'])): ?>
+                            <div class="journal-tag-list">
+                                <?php foreach ($art['tags'] as $t): ?>
+                                    <a href="<?= e(url('journal/tag/' . $t['slug'])) ?>" class="journal-tag">#<?= e($t['name']) ?></a>
+                                <?php endforeach; ?>
                             </div>
-                        </div>
-                    <?php else: ?>
-                        <div class="console-list">
-                            <?php foreach ($articles as $art): ?>
-                            <article class="console-row">
-                                <div>
-                                    <div class="console-row-title">
-                                        <a href="<?= url('journal/' . $art['slug']) ?>"><?= e($art['title']) ?></a>
-                                    </div>
-                                    <?php if (!empty($art['excerpt'])): ?>
-                                        <div class="console-row-sub"><?= e($art['excerpt']) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                    <span class="console-count-pill"><?= e($art['category'] ?? $art['category_name'] ?? 'Article') ?></span>
-                                    <span class="console-row-meta"><?= e($art['reading_time_minutes'] ?? 4) ?> min read</span>
-                                </div>
-                                <div style="text-align: right;">
-                                    <div class="console-row-meta" style="margin-bottom: 4px;"><?= e($art['published_at'] ? date('M d, Y', strtotime($art['published_at'])) : '') ?></div>
-                                    <a href="<?= url('journal/' . $art['slug']) ?>" class="console-row-link">Read &rarr;</a>
-                                </div>
-                            </article>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </section>
-
-                <!-- 2, 3, 4. UPCOMING TRACKS (Non-Card Clean 3-Column Divided Shelf) -->
-                <div class="console-shelf-grid">
-                    <section id="tutorials" class="content-section console-shelf-item" data-section-name="Tutorials">
-                        <div>
-                            <h2 class="console-section-title" style="font-size: 1rem; margin-bottom: 6px;">Practical Guides</h2>
-                            <p class="console-section-sub" style="margin: 0;">Step-by-step Linux hardening, Proxmox virtualization, and deployment walkthroughs.</p>
-                        </div>
-                        <span class="console-row-meta">Status: Staging</span>
-                    </section>
-
-                    <section id="technical-notes" class="content-section console-shelf-item" data-section-name="Technical Notes">
-                        <div>
-                            <h2 class="console-section-title" style="font-size: 1rem; margin-bottom: 6px;">Field Notes &amp; Snippets</h2>
-                            <p class="console-section-sub" style="margin: 0;">Hardware diagnostic logs, network configuration snippets, and lab benchmarks.</p>
-                        </div>
-                        <span class="console-row-meta">Status: In Audit</span>
-                    </section>
-
-                    <section id="research" class="content-section console-shelf-item" data-section-name="Research">
-                        <div>
-                            <h2 class="console-section-title" style="font-size: 1rem; margin-bottom: 6px;">Computing Preservation</h2>
-                            <p class="console-section-sub" style="margin: 0;">Vintage silicon evaluations, hardware restoration notes, and architectural studies.</p>
-                        </div>
-                        <span class="console-row-meta">Status: Drafting</span>
-                    </section>
-                </div>
-
-                <!-- 5. FEATURED ESSAY: AI PRINCIPLES (Purposeful Highlight Card) -->
-                <section id="ai-manifesto" class="content-section console-section" data-section-name="AI Manifesto">
-                    <div class="console-card console-card-featured">
-                        <span class="console-row-meta" style="color: var(--orange);">FEATURED ESSAY</span>
-                        <h2 class="console-section-title" style="font-size: 1.45rem; margin: 8px 0 10px;">
-                            <?= e($manifestoArticle['title'] ?? 'AI Principles') ?>
-                        </h2>
-                        <p class="console-prose" style="margin: 0 0 20px;">
-                            <?= e($manifestoArticle['excerpt'] ?? 'A personal position on AI, human skill, and responsible progress.') ?>
-                        </p>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <a href="<?= url('journal/ai-manifesto') ?>" class="btn btn-primary" style="text-decoration: none;">Read Full Article &rarr;</a>
-                            <a href="<?= url('contact#inquiry') ?>" class="btn btn-outline" style="text-decoration: none;">Discuss this essay</a>
-                        </div>
+                        <?php endif; ?>
                     </div>
-                </section>
+                    <?php if ($img !== ''): ?>
+                        <a href="<?= e(url('journal/' . $art['slug'])) ?>" class="journal-entry-thumb">
+                            <img src="<?= e(preg_match('#^https?://#i', $img) ? $img : asset($img)) ?>" alt="<?= e($art['title']) ?>" loading="lazy" decoding="async">
+                        </a>
+                    <?php endif; ?>
+                </article>
+                <?php endforeach; ?>
+            </div>
+
+            <?php if (($totalPages ?? 1) > 1): ?>
+                <nav class="ed-pagination" aria-label="Journal Pagination">
+                    <?php if ($currentPage > 1): ?>
+                        <a href="<?= e(url('journal?page=' . ($currentPage - 1))) ?>">&larr; Newer</a>
+                    <?php endif; ?>
+                    <span>Page <?= (int)$currentPage ?> of <?= (int)$totalPages ?></span>
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a href="<?= e(url('journal?page=' . ($currentPage + 1))) ?>">Older &rarr;</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        <?php endif; ?>
+    </section>
+
+    <aside class="journal-sidebar" aria-label="Journal Index">
+        <div class="journal-aside-block">
+            <h3 class="journal-aside-title">Categories</h3>
+            <ul class="journal-aside-list">
+                <?php foreach (($categories ?? []) as $cat): ?>
+                    <li>
+                        <a href="<?= e(url('journal/category/' . $cat['slug'])) ?>">
+                            <span><?= e($cat['name']) ?></span>
+                            <span class="count"><?= (int)($cat['article_count'] ?? 0) ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+
+        <?php if (!empty($tags)): ?>
+        <div class="journal-aside-block">
+            <h3 class="journal-aside-title">Tags</h3>
+            <div class="journal-tag-cloud">
+                <?php foreach ($tags as $t): ?>
+                    <a href="<?= e(url('journal/tag/' . $t['slug'])) ?>" class="journal-tag">#<?= e($t['name']) ?></a>
+                <?php endforeach; ?>
             </div>
         </div>
-        <?php require __DIR__ . '/../partials/footer.php'; ?>
-    </main>
+        <?php endif; ?>
 
-    <script src="<?= asset('script.js') ?>"></script>
-</body>
-</html>
+        <?php if (!empty($archiveMonths)): ?>
+        <div class="journal-aside-block">
+            <h3 class="journal-aside-title">Archive</h3>
+            <ul class="journal-aside-list">
+                <?php foreach ($archiveMonths as $m): ?>
+                    <li>
+                        <a href="<?= e(url('journal/archive?month=' . $m['ym'])) ?>">
+                            <span><?= e($m['label']) ?></span>
+                            <span class="count"><?= (int)$m['article_count'] ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <?php endif; ?>
+
+        <div class="journal-aside-block journal-aside-cross">
+            <h3 class="journal-aside-title">Also on x64emkei</h3>
+            <p>Looking for programming tutorials, systems administration, AI, and networking?</p>
+            <a href="<?= e(url('technojournal')) ?>" class="journal-read-link">Explore TechnoJournal &rarr;</a>
+        </div>
+    </aside>
+</div>

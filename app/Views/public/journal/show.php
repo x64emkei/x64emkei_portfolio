@@ -1,99 +1,109 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($pageTitle ?? 'Article // x64emkei.dev') ?></title>
-    <?php $seoTitle = $pageTitle ?? ($article['title'] ?? 'Article // x64emkei.dev'); $seoDesc = $metaDesc ?? ($article['excerpt'] ?? ''); $seoType = 'article'; require dirname(__DIR__) . '/partials/seo_head.php'; ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= asset('style.css') ?>">
-</head>
-<body>
-    <a class="skip-link" href="#mainContent">Skip to main content</a>
+<?php
+$pubDate = !empty($article['published_at']) ? date('F j, Y', strtotime((string)$article['published_at'])) : date('F j, Y', strtotime((string)($article['created_at'] ?? 'now')));
+$featImg = trim((string)($article['featured_image'] ?? ''));
+$isPreview = !empty($isPreview);
+?>
+<?php if ($isPreview): ?>
+    <div class="preview-banner" role="status">
+        <strong>Preview Mode:</strong> This entry is currently <span><?= e(strtoupper((string)$article['status'])) ?></span> (<?= e((string)($article['visibility'] ?? 'public')) ?>) and is not visible to public visitors.
+        <a href="<?= e(url('admin/publishing/journal/edit/' . (int)$article['id'])) ?>">Edit Entry</a>
+    </div>
+<?php endif; ?>
 
-    <!-- Unified HUD Navigation (Utility Bar + Sidebar Rail + Mobile Drawer) -->
-    <?php require dirname(__DIR__) . '/partials/header_nav.php'; ?>
+<article class="journal-article-reader">
+    <header class="journal-reader-header">
+        <div class="journal-meta-line">
+            <?php if (!empty($article['category_name'])): ?>
+                <a href="<?= e(url('journal/category/' . $article['category_slug'])) ?>" class="journal-cat-link"><?= e($article['category_name']) ?></a>
+            <?php endif; ?>
+            <time datetime="<?= e(date('c', strtotime((string)($article['published_at'] ?? $article['created_at'] ?? 'now')))) ?>"><?= e($pubDate) ?></time>
+            <span><?= (int)($article['reading_time_minutes'] ?? 1) ?> min read</span>
+        </div>
+        <h1 class="journal-reader-title"><?= e($article['title']) ?></h1>
+        <?php if (!empty($article['excerpt'])): ?>
+            <p class="journal-reader-lead"><?= e($article['excerpt']) ?></p>
+        <?php endif; ?>
+    </header>
 
-    <main class="main-content" id="mainContent" tabindex="-1">
-        <div class="view-wrapper">
-            <div class="page-container">
-                <!-- Breadcrumbs -->
-                <nav class="hud-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?= url('/') ?>">HOME</a>
-                    <span class="sep">/</span>
-                    <a href="<?= url('journal') ?>">JOURNAL</a>
-                    <span class="sep">/</span>
-                    <span class="current"><?= strtoupper(e($article['title'])) ?></span>
-                </nav>
+    <?php if ($featImg !== ''): ?>
+        <figure class="prose-figure journal-reader-cover">
+            <img src="<?= e(preg_match('#^https?://#i', $featImg) ? $featImg : asset($featImg)) ?>" alt="<?= e($article['title']) ?>" loading="eager" decoding="async">
+            <?php if (!empty($article['featured_image_caption'])): ?>
+                <figcaption><?= e($article['featured_image_caption']) ?></figcaption>
+            <?php endif; ?>
+        </figure>
+    <?php endif; ?>
 
-                <div style="margin-bottom: 24px;">
-                    <a href="<?= url('journal') ?>" class="btn btn-outline btn-sm" style="text-decoration: none;">
-                        &larr; // BACK TO ARTICLES
-                    </a>
-                </div>
+    <div class="prose-content journal-reader-prose">
+        <?= $articleContentHtml ?? '' ?>
+    </div>
 
-                <!-- Section Watermark & Header -->
-                <div class="section-watermark-num">03</div>
-                <div class="section-header">
-                    <span class="section-subtitle">// ARTICLE &bull; <?= strtoupper(e($article['category_name'] ?? 'TECHNICAL NOTE')) ?></span>
-                    <h2 class="section-title"><?= e($article['title']) ?></h2>
-                    <div class="section-divider"></div>
-                </div>
-
-                <!-- Article Container -->
-                <article class="bento-card" style="padding: 36px 32px; margin-bottom: 40px;">
-                    <div class="bento-tag" style="margin-bottom: 20px;">
-                        <span class="tag-rec-dot" style="background: var(--primary);"></span>
-                        <span><?= strtoupper(e($article['category_name'] ?? 'ARTICLE')) ?></span>
-                        <div class="win-controls">
-                            <span class="win-btn">_</span>
-                            <span class="win-btn win-close">&times;</span>
+    <?php if (!empty($articleDownloads)): ?>
+        <section class="journal-article-downloads" aria-label="Downloads and attachments">
+            <div class="journal-dl-section-head">
+                <h2 class="journal-section-label" style="margin:0;border:0;padding:0;">Downloads &amp; Attachments</h2>
+                <a href="<?= e(url('journal/downloads')) ?>" class="journal-cat-link">All downloads &rarr;</a>
+            </div>
+            <div class="journal-downloads-list">
+                <?php foreach ($articleDownloads as $dl):
+                    $ext = \App\Models\Download::fileExtension($dl);
+                    $sizeLabel = ($dl['source_type'] ?? 'upload') === 'external' ? 'External Link' : \App\Models\Download::formatBytes((int)($dl['file_size'] ?? 0));
+                    $dlUrl = url('journal/downloads/' . (int)$dl['id'] . '/file');
+                    $isExternal = ($dl['source_type'] ?? 'upload') === 'external';
+                ?>
+                <div class="journal-dl-card">
+                    <div class="journal-dl-body">
+                        <div class="journal-dl-meta">
+                            <span class="journal-dl-type"><?= e($ext) ?></span>
+                            <span><?= e($dl['category'] ?? 'Resource') ?></span>
+                            <?php if (!empty($dl['version_label'])): ?><span><?= e($dl['version_label']) ?></span><?php endif; ?>
+                            <span><?= e($sizeLabel) ?></span>
                         </div>
-                    </div>
-
-                    <div style="display: flex; gap: 20px; align-items: center; font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px; flex-wrap: wrap;">
-                        <span>DATE: <?= e(date('Y.m.d', strtotime($article['published_at'] ?? $article['created_at']))) ?></span>
-                        <span>AUTHOR: <span style="color: var(--text-primary);"><?= e($article['author_name'] ?? 'Michael Benedict Ordenes') ?></span></span>
-                        <?php if (!empty($article['tags'])): ?>
-                            <span>TAGS: <span style="color: var(--primary);"><?= is_array($article['tags']) ? (is_string(reset($article['tags'])) ? implode(', ', $article['tags']) : implode(', ', array_column($article['tags'], 'name'))) : e($article['tags']) ?></span></span>
+                        <div class="journal-dl-title"><?= e($dl['title']) ?></div>
+                        <?php if (!empty($dl['description'])): ?>
+                            <p class="journal-dl-desc"><?= e($dl['description']) ?></p>
                         <?php endif; ?>
                     </div>
-
-                    <?php if (!empty($article['featured_image'])): ?>
-                    <div style="margin-bottom: 30px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border);">
-                        <img src="<?= e(asset($article['featured_image'])) ?>" alt="<?= e($article['title']) ?>" loading="lazy" decoding="async" style="width: 100%; max-height: 440px; object-fit: cover; display: block;">
+                    <div class="journal-dl-action">
+                        <a href="<?= e($dlUrl) ?>" class="journal-dl-btn" <?= $isExternal ? 'target="_blank" rel="noopener noreferrer"' : '' ?>>
+                            <?= $isExternal ? 'Open &nearr;' : 'Download &darr;' ?>
+                        </a>
                     </div>
-                    <?php endif; ?>
-
-                    <div class="article-prose" style="color: var(--text-secondary); font-size: 1.05rem; line-height: 1.8; font-family: var(--font-body);">
-                        <?= $articleContentHtml ?? '' ?>
-                    </div>
-
-                    <?php if (!empty($related)): ?>
-                    <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);">
-                        <h3 class="bento-heading" style="font-size: var(--font-size-base); color: var(--primary); margin: 0 0 16px 0;">
-                            // RELATED ARTICLES
-                        </h3>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
-                            <?php foreach ($related as $rel): ?>
-                            <a href="<?= url('journal/' . $rel['slug']) ?>" class="bento-card" style="padding: 18px; text-decoration: none; color: inherit; display: block;">
-                                <div style="font-size: var(--font-size-2xs); color: var(--primary); font-family: var(--font-mono); margin-bottom: 6px;"><?= e($rel['category_name'] ?? 'Article') ?></div>
-                                <div style="font-size: var(--font-size-sm); font-weight: 600; color: var(--text-primary); line-height: 1.4;"><?= e($rel['title']) ?></div>
-                            </a>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                    <?php endif; ?>
-                </article>
-
+                </div>
+                <?php endforeach; ?>
             </div>
-        </div>
-        <!-- Website Footer Component -->
-        <?php require dirname(__DIR__) . '/partials/footer.php'; ?>
-    </main>
+        </section>
+    <?php endif; ?>
 
-    <script src="<?= asset('script.js') ?>"></script>
-</body>
-</html>
+    <?php if (!empty($article['tags'])): ?>
+        <div class="journal-reader-tags">
+            <?php foreach ($article['tags'] as $t): ?>
+                <a href="<?= e(url('journal/tag/' . $t['slug'])) ?>" class="journal-tag">#<?= e($t['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <nav class="journal-reader-nav" aria-label="Article navigation">
+        <a href="<?= e(url('journal')) ?>">&larr; Back to Journal</a>
+        <a href="<?= e(url('/')) ?>">Return to x64emkei</a>
+    </nav>
+</article>
+
+<?php if (!empty($related)): ?>
+<section class="journal-related">
+    <h2 class="journal-section-label">Related Entries</h2>
+    <div class="console-cards-3">
+        <?php foreach ($related as $rel): ?>
+            <article class="console-card dyn-project-card">
+                <div class="dyn-card-body">
+                    <span class="journal-cat-link"><?= e($rel['category_name'] ?? 'Journal') ?></span>
+                    <h3 class="journal-related-title"><a href="<?= e(url('journal/' . $rel['slug'])) ?>"><?= e($rel['title']) ?></a></h3>
+                </div>
+                <div class="dyn-card-foot">
+                    <a href="<?= e(url('journal/' . $rel['slug'])) ?>" class="console-row-link">Read &rarr;</a>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
