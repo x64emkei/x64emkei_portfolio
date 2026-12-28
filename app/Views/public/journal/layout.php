@@ -16,6 +16,7 @@ $isAuthenticated = AuthService::check();
     <link rel="stylesheet" href="<?= asset('editorial.css') ?>">
 </head>
 <body class="editorial-body journal-body">
+    <?php require dirname(__DIR__) . '/partials/loading_screen.php'; ?>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
 
     <!-- Top x64emkei Ecosystem Bar (Preserves exact 5 primary navigation categories) -->

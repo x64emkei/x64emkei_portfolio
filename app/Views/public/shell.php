@@ -19,6 +19,7 @@ $extraCss = $extraCss ?? [];
     <?php endforeach; ?>
 </head>
 <body class="public-body">
+    <?php require __DIR__ . '/partials/loading_screen.php'; ?>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
 
     <?php require __DIR__ . '/partials/header_nav.php'; ?>

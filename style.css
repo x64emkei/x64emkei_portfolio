@@ -10922,3 +10922,144 @@ a.dyn-tech-name:hover {
 .tj-footer-tech-wrap {
     margin-top: 18px;
 }
+
+/* ==========================================================================
+   Windows 10-Style Loading Screen
+   ========================================================================== */
+.win10-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000000;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(56px, 14vh, 130px) 24px clamp(52px, 12vh, 110px);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.win10-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.win10-loader-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+}
+
+.win10-loader-mark {
+    width: 12px;
+    height: 12px;
+    background: #dc1835;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.win10-loader-brand {
+    font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    font-size: clamp(1.85rem, 4.2vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.win10-loader-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.win10-spinner {
+    position: relative;
+    width: 46px;
+    height: 46px;
+}
+
+.win10-dot {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: rotate(225deg);
+    animation: win10Orbit 4.8s infinite;
+}
+
+.win10-dot::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.win10-dot:nth-child(1) { animation-delay: -0.64s; }
+.win10-dot:nth-child(2) { animation-delay: -0.48s; }
+.win10-dot:nth-child(3) { animation-delay: -0.32s; }
+.win10-dot:nth-child(4) { animation-delay: -0.16s; }
+.win10-dot:nth-child(5) { animation-delay: 0s; }
+
+@keyframes win10Orbit {
+    0% {
+        transform: rotate(225deg);
+        opacity: 1;
+        animation-timing-function: ease-out;
+    }
+    7% {
+        transform: rotate(345deg);
+        animation-timing-function: linear;
+    }
+    30% {
+        transform: rotate(455deg);
+        animation-timing-function: ease-in-out;
+    }
+    39% {
+        transform: rotate(690deg);
+        animation-timing-function: linear;
+    }
+    70% {
+        transform: rotate(815deg);
+        opacity: 1;
+        animation-timing-function: ease-out;
+    }
+    75% {
+        transform: rotate(945deg);
+        animation-timing-function: ease-out;
+    }
+    76% {
+        transform: rotate(945deg);
+        opacity: 0;
+    }
+    100% {
+        transform: rotate(945deg);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .win10-loader {
+        transition: opacity 0.12s linear, visibility 0.12s linear;
+    }
+
+    .win10-dot {
+        animation: none;
+        opacity: 1;
+    }
+
+    .win10-dot:nth-child(1) { transform: rotate(0deg); }
+    .win10-dot:nth-child(2) { transform: rotate(72deg); }
+    .win10-dot:nth-child(3) { transform: rotate(144deg); }
+    .win10-dot:nth-child(4) { transform: rotate(216deg); }
+    .win10-dot:nth-child(5) { transform: rotate(288deg); }
+}

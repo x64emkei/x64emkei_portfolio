@@ -1,11 +1,71 @@
 /**
  * x64emkei — Public Client-Side Interactions
+ * - Windows 10-style loading screen dismissal
  * - Theme management (dark / light)
  * - Responsive mobile drawer navigation
  * - Lightweight publication notifications popover & dismissal persistence
  * - Dynamic project grid category filtering
  * - Optional birthday greeting interaction
  */
+(() => {
+    const loader = document.getElementById('win10Loader');
+    if (!loader) return;
+
+    const startTime = (typeof performance !== 'undefined' && performance.now)
+        ? performance.now()
+        : Date.now();
+    const prefersReducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+    const minDisplayMs = prefersReducedMotion ? 0 : 650;
+    const maxWaitMs = 2500;
+    let dismissed = false;
+
+    const dismissLoader = (immediate = false) => {
+        if (dismissed) return;
+        dismissed = true;
+        loader.classList.add('is-hidden');
+        loader.setAttribute('aria-hidden', 'true');
+        if (immediate) {
+            loader.hidden = true;
+            return;
+        }
+        let finalized = false;
+        const finalize = () => {
+            if (finalized) return;
+            finalized = true;
+            loader.hidden = true;
+        };
+        loader.addEventListener('transitionend', finalize, { once: true });
+        window.setTimeout(finalize, prefersReducedMotion ? 160 : 380);
+    };
+
+    const scheduleDismiss = () => {
+        const now = (typeof performance !== 'undefined' && performance.now)
+            ? performance.now()
+            : Date.now();
+        const elapsed = now - startTime;
+        const delay = Math.max(0, minDisplayMs - elapsed);
+        if (delay === 0) {
+            dismissLoader(false);
+        } else {
+            window.setTimeout(() => dismissLoader(false), delay);
+        }
+    };
+
+    if (document.readyState === 'complete') {
+        scheduleDismiss();
+    } else {
+        window.addEventListener('load', scheduleDismiss, { once: true });
+    }
+
+    window.setTimeout(() => dismissLoader(false), maxWaitMs);
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) dismissLoader(true);
+    });
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Theme Toggle
     const applyTheme = (theme) => {

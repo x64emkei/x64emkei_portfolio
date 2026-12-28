@@ -20,6 +20,7 @@ $categoriesList = $categories ?? [];
     <?php endif; ?>
 </head>
 <body class="tj-body">
+    <?php require dirname(__DIR__) . '/public/partials/loading_screen.php'; ?>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
 
     <?php if ($isAdmin): ?>
