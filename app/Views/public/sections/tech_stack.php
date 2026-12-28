@@ -17,7 +17,7 @@ $flat = $techItems ?? [];
 
     <?php if (empty($flat)): ?>
         <div class="console-card empty-state-inline">
-            No technologies configured yet. Manage entries in Administration &rarr; Content Management &rarr; Technology Stack.
+            Technology stack credits coming soon.
         </div>
     <?php elseif ($variant === 'compact'): ?>
         <div class="dyn-tech-compact">

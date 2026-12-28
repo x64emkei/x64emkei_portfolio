@@ -8,8 +8,10 @@ use App\Models\ArticleCategory;
 use App\Models\ArticleTag;
 use App\Models\Download;
 use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\Profile;
 use App\Models\SiteSetting;
+use App\Renderers\PageSectionRenderer;
 use App\Services\AuthService;
 use App\Services\MarkdownRenderer;
 use App\Services\MetadataService;
@@ -23,8 +25,8 @@ class JournalController
     {
         try { $profile = Profile::get() ?: []; } catch (\Throwable) { $profile = []; }
         try { $settings = SiteSetting::getAllKeyed(); } catch (\Throwable) { $settings = []; }
-        try { $page = Page::findBySlug('journal') ?: ['title' => 'Journal', 'subtitle' => 'Personal reflections, essays, experiences, and editorial writing.']; } catch (\Throwable) {
-            $page = ['title' => 'Journal', 'subtitle' => 'Personal reflections, essays, experiences, and editorial writing.'];
+        try { $page = Page::findBySlug('journal') ?: ['title' => 'Journal', 'subtitle' => 'Personal reflections, software engineering, systems architecture, AI, networking, and technical writing.']; } catch (\Throwable) {
+            $page = ['title' => 'Journal', 'subtitle' => 'Personal reflections, software engineering, systems architecture, AI, networking, and technical writing.'];
         }
         try { $categories = ArticleCategory::withPublishedCount(Article::PUB_JOURNAL); } catch (\Throwable) { $categories = []; }
         try { $tags = ArticleTag::allWithPublishedCount(Article::PUB_JOURNAL); } catch (\Throwable) { $tags = []; }
@@ -52,12 +54,19 @@ class JournalController
         $articles = [];
         $featured = null;
         $total = 0;
+        $renderedSectionsHtml = '';
 
         try {
             if ($search !== '') {
                 $articles = Article::searchByPublication(Article::PUB_JOURNAL, $search, 30);
                 $total = count($articles);
             } else {
+                if (!empty($ctx['journalPage']['id'])) {
+                    $journalSections = PageSection::forPage((int)$ctx['journalPage']['id'], true, AuthService::check());
+                    if (!empty($journalSections)) {
+                        $renderedSectionsHtml = (new PageSectionRenderer($ctx['profile'], $ctx['settings']))->renderAll($journalSections);
+                    }
+                }
                 $featuredList = Article::getFeaturedByPublication(Article::PUB_JOURNAL, 1);
                 $featured = $featuredList[0] ?? null;
                 $articles = Article::getPublishedByPublication(Article::PUB_JOURNAL, $perPage, $offset);
@@ -74,6 +83,7 @@ class JournalController
         echo $renderer->render('public.journal.index', array_merge($ctx, [
             'featured' => $featured,
             'articles' => $articles,
+            'renderedSectionsHtml' => $renderedSectionsHtml,
             'search' => $search,
             'currentPage' => $pageNum,
             'totalPages' => $totalPages,
@@ -287,6 +297,37 @@ class JournalController
         header('Content-Length: ' . filesize($fullPath));
         header('Cache-Control: private, must-revalidate');
         readfile($fullPath);
+        exit;
+    }
+
+    public function redirectLegacy(): void
+    {
+        header('Location: ' . url('journal'), true, 301);
+        exit;
+    }
+
+    public function redirectLegacyArchive(): void
+    {
+        $qs = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+        header('Location: ' . url('journal/archive') . $qs, true, 301);
+        exit;
+    }
+
+    public function redirectLegacyCategory(string $slug): void
+    {
+        header('Location: ' . url('journal/category/' . rawurlencode($slug)), true, 301);
+        exit;
+    }
+
+    public function redirectLegacyTag(string $slug): void
+    {
+        header('Location: ' . url('journal/tag/' . rawurlencode($slug)), true, 301);
+        exit;
+    }
+
+    public function redirectLegacyArticle(string $slug): void
+    {
+        header('Location: ' . url('journal/' . rawurlencode($slug)), true, 301);
         exit;
     }
 }

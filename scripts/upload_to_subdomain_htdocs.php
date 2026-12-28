@@ -55,6 +55,10 @@ function uploadRecursive($conn, string $localPath, string $remotePath): void {
         $items = scandir($localPath);
         foreach ($items as $item) {
             if ($item === '.' || $item === '..') continue;
+            if (str_starts_with(strtolower($item), '.env') || str_ends_with(strtolower($item), '.local.php')) {
+                echo " [SKIP SECRET] {$remotePath}/{$item}\n";
+                continue;
+            }
             uploadRecursive($conn, $localPath . '/' . $item, $remotePath . '/' . $item);
         }
     } else {

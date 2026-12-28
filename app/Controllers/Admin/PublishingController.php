@@ -15,22 +15,24 @@ use App\Services\ViewRenderer;
 use App\Services\HttpException;
 
 /**
- * Unified Publishing Controller inside the Central Admin Dashboard.
- * Operates on the EXACT same tables and PublishingService as /technojournal/manage.
+ * Unified Journal Publishing Controller inside the Central Admin Dashboard.
  */
 class PublishingController
 {
-    private function normalizePub(string $publication): string
+    private function normalizePub(string $publication, bool $redirectLegacy = false): string
     {
         if (!in_array($publication, [Article::PUB_JOURNAL, Article::PUB_TECHNOJOURNAL], true)) {
             throw new HttpException(404, 'Unknown publication.');
         }
-        return $publication;
+        if ($redirectLegacy && $publication === Article::PUB_TECHNOJOURNAL) {
+            redirect('admin/publishing/journal');
+        }
+        return Article::PUB_JOURNAL;
     }
 
     public function index(string $publication): void
     {
-        $pub = $this->normalizePub($publication);
+        $pub = $this->normalizePub($publication, true);
         $status = trim((string)($_GET['status'] ?? ''));
         $statusFilter = in_array($status, ['draft', 'scheduled', 'published', 'archived'], true) ? $status : null;
         $search = trim((string)($_GET['q'] ?? ''));
@@ -41,7 +43,7 @@ class PublishingController
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.publishing.index', [
             'publication' => $pub,
-            'pubLabel' => $pub === Article::PUB_TECHNOJOURNAL ? 'TechnoJournal' : 'Journal',
+            'pubLabel' => 'Journal',
             'articles' => $articles,
             'counts' => $counts,
             'statusFilter' => $statusFilter ?? 'all',
@@ -52,11 +54,14 @@ class PublishingController
 
     public function create(string $publication): void
     {
+        if ($publication === Article::PUB_TECHNOJOURNAL) {
+            redirect('admin/publishing/journal/create');
+        }
         $pub = $this->normalizePub($publication);
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.publishing.form', [
             'publication' => $pub,
-            'pubLabel' => $pub === Article::PUB_TECHNOJOURNAL ? 'TechnoJournal' : 'Journal',
+            'pubLabel' => 'Journal',
             'article' => null,
             'formAction' => url("admin/publishing/{$pub}/store"),
             'backUrl' => url("admin/publishing/{$pub}"),
@@ -82,8 +87,7 @@ class PublishingController
         }
 
         if (($_POST['publish_intent'] ?? '') === 'preview') {
-            $prefix = $pub === Article::PUB_TECHNOJOURNAL ? 'technojournal/' : 'journal/';
-            redirect($prefix . $saved['slug']);
+            redirect('journal/' . $saved['slug']);
         }
 
         flash('success', "Saved '{$saved['title']}' [{$saved['status']}].");
@@ -92,21 +96,21 @@ class PublishingController
 
     public function edit(string $publication, int|string $id): void
     {
+        if ($publication === Article::PUB_TECHNOJOURNAL) {
+            redirect('admin/publishing/journal/edit/' . (int)$id);
+        }
         $pub = $this->normalizePub($publication);
         $article = Article::findWithMeta((int)$id);
         if (!$article || $article['publication'] !== $pub) {
             throw new HttpException(404, 'Article not found.');
         }
 
-        $previewPrefix = $pub === Article::PUB_TECHNOJOURNAL ? 'technojournal/manage/preview/' : 'journal/';
-        $previewUrl = $pub === Article::PUB_TECHNOJOURNAL
-            ? url($previewPrefix . (int)$article['id'])
-            : url($previewPrefix . $article['slug']);
+        $previewUrl = url('journal/' . $article['slug']);
 
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.publishing.form', [
             'publication' => $pub,
-            'pubLabel' => $pub === Article::PUB_TECHNOJOURNAL ? 'TechnoJournal' : 'Journal',
+            'pubLabel' => 'Journal',
             'article' => $article,
             'formAction' => url("admin/publishing/{$pub}/update/" . (int)$article['id']),
             'backUrl' => url("admin/publishing/{$pub}"),
@@ -114,7 +118,7 @@ class PublishingController
             'allCategories' => ArticleCategory::allByPublication($pub),
             'allTags' => ArticleTag::allOrdered(),
             'articleTagNames' => implode(', ', array_column($article['tags'] ?? [], 'name')),
-            'articleDownloads' => $pub === Article::PUB_JOURNAL ? Download::forArticle((int)$article['id'], false) : [],
+            'articleDownloads' => Download::forArticle((int)$article['id'], false),
             'mediaItems' => Media::byCategory('article'),
             'uploadJsonUrl' => url('admin/media/upload-json'),
             'pageTitle' => 'Administration',
@@ -140,10 +144,7 @@ class PublishingController
         }
 
         if (($_POST['publish_intent'] ?? '') === 'preview') {
-            $previewUrl = $pub === Article::PUB_TECHNOJOURNAL
-                ? "technojournal/manage/preview/{$id}"
-                : "journal/{$saved['slug']}";
-            redirect($previewUrl);
+            redirect("journal/{$saved['slug']}");
         }
 
         flash('success', "Updated '{$saved['title']}' [{$saved['status']}].");
@@ -183,7 +184,6 @@ class PublishingController
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.publishing.taxonomies', [
             'journalCategories' => ArticleCategory::allByPublication(Article::PUB_JOURNAL),
-            'techCategories' => ArticleCategory::allByPublication(Article::PUB_TECHNOJOURNAL),
             'allTags' => ArticleTag::allWithUsageCount(),
             'pageTitle' => 'Administration',
         ], 'admin.layout');
@@ -191,7 +191,6 @@ class PublishingController
 
     public function storeCategory(): void
     {
-        $pub = $this->normalizePub((string)($_POST['publication'] ?? 'journal'));
         $name = trim((string)($_POST['name'] ?? ''));
         $desc = trim((string)($_POST['description'] ?? ''));
         $ord = (int)($_POST['display_order'] ?? 0);
@@ -200,8 +199,8 @@ class PublishingController
             redirect('admin/publishing/taxonomies');
         }
         try {
-            ArticleCategory::createCategory($pub, $name, $desc, $ord);
-            ActivityLog::record(AuthService::id(), 'CATEGORY_CREATE', "Created {$pub} category: {$name}");
+            ArticleCategory::createCategory(Article::PUB_JOURNAL, $name, $desc, $ord);
+            ActivityLog::record(AuthService::id(), 'CATEGORY_CREATE', "Created journal category: {$name}");
             flash('success', "Category '{$name}' created.");
         } catch (\Throwable) {
             flash('error', 'Could not create category (duplicate name or slug).');

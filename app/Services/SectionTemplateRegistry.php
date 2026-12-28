@@ -46,9 +46,9 @@ final class SectionTemplateRegistry
             ],
             'article_listing' => [
                 'label' => 'Article Listing',
-                'description' => 'Latest or featured entries pulled directly from Journal or TechnoJournal.',
+                'description' => 'Latest or featured entries pulled directly from Journal.',
                 'variants' => ['editorial' => 'Editorial List', 'cards' => 'Article Cards'],
-                'fields' => ['source', 'limit', 'featured_only', 'cta_label', 'cta_url'],
+                'fields' => ['limit', 'featured_only', 'cta_label', 'cta_url'],
             ],
             'timeline' => [
                 'label' => 'Timeline',
@@ -175,12 +175,8 @@ final class SectionTemplateRegistry
                 break;
 
             case 'article_listing':
-                $source = (string)($post['cfg_source'] ?? 'journal');
-                if (!in_array($source, ['journal', 'technojournal', 'both'], true)) {
-                    $source = 'journal';
-                }
                 $config = [
-                    'source' => $source,
+                    'source' => 'journal',
                     'limit' => max(1, min(12, (int)($post['cfg_limit'] ?? 3))),
                     'featured_only' => !empty($post['cfg_featured_only']),
                     'cta_label' => trim((string)($post['cfg_cta_label'] ?? '')),

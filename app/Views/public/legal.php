@@ -40,7 +40,7 @@ $heading = $titles[$legalType] ?? 'Site Information';
         <h2>Terms of Use</h2>
         <p>Original articles, notes, and project documentation published on x64emkei belong to the site owner unless otherwise attributed. Linked open-source repositories are governed by their respective licenses.</p>
         <h3>Technical Content Disclaimer</h3>
-        <p>Tutorials, configuration examples, and research notes on Journal and TechnoJournal are shared for educational reference. Test carefully before applying commands or configurations to production systems.</p>
+        <p>Tutorials, configuration examples, and research notes on Journal are shared for educational reference. Test carefully before applying commands or configurations to production systems.</p>
     </article>
 <?php elseif ($legalType === 'accessibility'): ?>
     <article class="console-card dyn-panel-pad prose-content">
@@ -66,13 +66,11 @@ $heading = $titles[$legalType] ?? 'Site Information';
             </ul>
         </div>
         <div class="console-card dyn-panel-pad">
-            <h2 class="console-section-title">Publications</h2>
+            <h2 class="console-section-title">Journal</h2>
             <ul class="sitemap-list">
-                <li><a href="<?= e(url('journal')) ?>">Journal</a></li>
+                <li><a href="<?= e(url('journal')) ?>">Latest Articles</a></li>
                 <li><a href="<?= e(url('journal/archive')) ?>">Journal Archive</a></li>
                 <li><a href="<?= e(url('journal/downloads')) ?>">Journal Downloads</a></li>
-                <li><a href="<?= e(url('technojournal')) ?>">TechnoJournal</a></li>
-                <li><a href="<?= e(url('technojournal/archive')) ?>">TechnoJournal Archive</a></li>
             </ul>
         </div>
         <?php if (!empty($projects)): ?>
@@ -85,15 +83,12 @@ $heading = $titles[$legalType] ?? 'Site Information';
             </ul>
         </div>
         <?php endif; ?>
-        <?php if (!empty($journalArticles) || !empty($techArticles)): ?>
+        <?php if (!empty($journalArticles)): ?>
         <div class="console-card dyn-panel-pad">
             <h2 class="console-section-title">Published Articles</h2>
             <ul class="sitemap-list">
                 <?php foreach (($journalArticles ?? []) as $a): ?>
-                    <li><a href="<?= e(url('journal/' . $a['slug'])) ?>">Journal: <?= e($a['title']) ?></a></li>
-                <?php endforeach; ?>
-                <?php foreach (($techArticles ?? []) as $a): ?>
-                    <li><a href="<?= e(url('technojournal/' . $a['slug'])) ?>">TechnoJournal: <?= e($a['title']) ?></a></li>
+                    <li><a href="<?= e(url('journal/' . $a['slug'])) ?>"><?= e($a['title']) ?></a></li>
                 <?php endforeach; ?>
             </ul>
         </div>

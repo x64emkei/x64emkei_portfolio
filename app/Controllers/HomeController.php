@@ -150,11 +150,9 @@ class HomeController
         $ctx = $this->baseContext();
         $projects = [];
         $journalArticles = [];
-        $techArticles = [];
         try {
             $projects = Project::getPublished('all');
             $journalArticles = Article::getPublishedByPublication(Article::PUB_JOURNAL, 100, 0);
-            $techArticles = Article::getPublishedByPublication(Article::PUB_TECHNOJOURNAL, 100, 0);
         } catch (\Throwable) {
             // graceful fallback
         }
@@ -162,7 +160,7 @@ class HomeController
         $meta = MetadataService::build('Sitemap', [
             'settings' => $ctx['settings'],
             'profile' => $ctx['profile'],
-            'description' => 'HTML sitemap of all public pages, projects, Journal entries, and TechnoJournal articles on x64emkei.',
+            'description' => 'HTML sitemap of all public pages, projects, and Journal articles on x64emkei.',
         ]);
 
         $renderer = new ViewRenderer();
@@ -170,7 +168,6 @@ class HomeController
             'legalType' => 'sitemap',
             'projects' => $projects,
             'journalArticles' => $journalArticles,
-            'techArticles' => $techArticles,
             'activeNav' => '',
             'meta' => $meta,
         ]), 'public.shell');
@@ -206,8 +203,6 @@ class HomeController
             url('journal'),
             url('journal/archive'),
             url('journal/downloads'),
-            url('technojournal'),
-            url('technojournal/archive'),
             url('contact'),
             url('privacy'),
             url('terms'),
@@ -220,9 +215,6 @@ class HomeController
             }
             foreach (Article::getPublishedByPublication(Article::PUB_JOURNAL, 200, 0) as $art) {
                 $urls[] = url('journal/' . $art['slug']);
-            }
-            foreach (Article::getPublishedByPublication(Article::PUB_TECHNOJOURNAL, 200, 0) as $art) {
-                $urls[] = url('technojournal/' . $art['slug']);
             }
         } catch (\Throwable) {
             // graceful fallback

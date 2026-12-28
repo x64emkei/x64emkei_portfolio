@@ -34,6 +34,7 @@ final class PublishingService
         if (!in_array($publication, [Article::PUB_JOURNAL, Article::PUB_TECHNOJOURNAL], true)) {
             throw new InvalidArgumentException('Invalid publication target.');
         }
+        $publication = Article::PUB_JOURNAL;
 
         $title = trim((string)($input['title'] ?? ''));
         $content = trim((string)($input['content'] ?? ''));
@@ -250,7 +251,7 @@ final class PublishingService
     {
         $articleId = (int)$article['id'];
         $existing = Notification::findByArticleId($articleId);
-        $publication = (string)($article['publication'] ?? Article::PUB_JOURNAL);
+        $publication = Article::PUB_JOURNAL;
         $isPublicLive = ($article['status'] ?? '') === 'published'
             && ($article['visibility'] ?? 'public') === 'public'
             && !empty($article['notify_on_publish']);
@@ -262,11 +263,8 @@ final class PublishingService
             return;
         }
 
-        $pubName = $publication === Article::PUB_TECHNOJOURNAL ? 'TechnoJournal' : 'Journal';
-        $linkUrl = ($publication === Article::PUB_TECHNOJOURNAL ? '/technojournal/' : '/journal/') . $article['slug'];
-        $message = $publication === Article::PUB_TECHNOJOURNAL
-            ? "A new technical article is now available on {$pubName}."
-            : "A new personal entry is now available on {$pubName}.";
+        $linkUrl = '/journal/' . $article['slug'];
+        $message = 'A new article is now available on Journal.';
 
         if ($existing) {
             Notification::updateNotification((int)$existing['id'], [

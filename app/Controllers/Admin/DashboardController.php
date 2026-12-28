@@ -18,7 +18,6 @@ class DashboardController
     public function index(): void
     {
         $jCounts = Article::countsByPublication(Article::PUB_JOURNAL);
-        $tjCounts = Article::countsByPublication(Article::PUB_TECHNOJOURNAL);
 
         $stats = [
             'pages' => Page::count(),
@@ -27,9 +26,6 @@ class DashboardController
             'journal_published' => $jCounts['published'],
             'journal_drafts' => $jCounts['draft'],
             'journal_scheduled' => $jCounts['scheduled'],
-            'tj_published' => $tjCounts['published'],
-            'tj_drafts' => $tjCounts['draft'],
-            'tj_scheduled' => $tjCounts['scheduled'],
             'active_notifications' => Notification::countActivePublic(),
             'media_count' => Media::count(),
             'storage_bytes' => Media::totalStorageBytes(),
@@ -39,10 +35,7 @@ class DashboardController
             'php_version' => PHP_VERSION,
         ];
 
-        $draftArticles = array_merge(
-            Article::allForAdmin(Article::PUB_JOURNAL, 'draft'),
-            Article::allForAdmin(Article::PUB_TECHNOJOURNAL, 'draft')
-        );
+        $draftArticles = Article::allForAdmin(Article::PUB_JOURNAL, 'draft');
         usort($draftArticles, static fn(array $a, array $b): int =>
             strcmp((string)($b['updated_at'] ?? ''), (string)($a['updated_at'] ?? ''))
         );

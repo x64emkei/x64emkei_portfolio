@@ -2,7 +2,7 @@
     <div>
         <div class="admin-page-eyebrow">Media Library</div>
         <h1 class="admin-page-title">Shared Media Assets</h1>
-        <p class="admin-page-subtitle">One shared media library powering profile photos, project screenshots, page sections, Journal, and TechnoJournal. <?= round(((int)($totalStorage ?? 0)) / 1048576, 2) ?> MB used.</p>
+        <p class="admin-page-subtitle">One shared media library powering profile photos, project screenshots, page sections, and Journal articles. <?= round(((int)($totalStorage ?? 0)) / 1048576, 2) ?> MB used.</p>
     </div>
 </header>
 

@@ -28,7 +28,7 @@ try {
                     <span class="footer-brand-name"><?= e($brandName) ?></span>
                 </div>
                 <p class="footer-brand-desc">
-                    <?= e((string)($settings['site_tagline'] ?? 'Personal portfolio, engineering journal, and technology publication.')) ?>
+                    <?= e((string)($settings['site_tagline'] ?? 'Personal portfolio, engineering notes, and technical journal.')) ?>
                 </p>
             </div>
 
@@ -44,13 +44,11 @@ try {
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Publications</h4>
+                <h4 class="footer-col-title">Journal</h4>
                 <ul class="footer-links">
                     <li><a href="<?= e(url('journal')) ?>">Journal</a></li>
-                    <li><a href="<?= e(url('journal/archive')) ?>">Journal Archive</a></li>
-                    <li><a href="<?= e(url('journal/downloads')) ?>">Journal Downloads</a></li>
-                    <li><a href="<?= e(url('technojournal')) ?>">TechnoJournal</a></li>
-                    <li><a href="<?= e(url('technojournal/archive')) ?>">Tech Archive</a></li>
+                    <li><a href="<?= e(url('journal/archive')) ?>">Archive</a></li>
+                    <li><a href="<?= e(url('journal/downloads')) ?>">Downloads</a></li>
                 </ul>
             </div>
 
@@ -83,6 +81,8 @@ try {
         <div class="footer-bottom">
             <p class="footer-copyright">&copy; <?= $currentYear ?> <?= e($brandName) ?>.</p>
             <div class="footer-sub-telemetry">
+                <a href="<?= e(url('admin')) ?>" class="footer-admin-link" rel="nofollow">Admin</a>
+                <span class="footer-sep" aria-hidden="true">&middot;</span>
                 <a href="#siteFooter" class="footer-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Top &uarr;</a>
             </div>
         </div>

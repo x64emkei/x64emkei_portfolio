@@ -22,7 +22,6 @@ class AppearanceController
 
         $featuredProjects = Project::getFeaturedPublished(12);
         $featuredJournal = Article::getFeaturedByPublication(Article::PUB_JOURNAL, 10);
-        $featuredTech = Article::getFeaturedByPublication(Article::PUB_TECHNOJOURNAL, 10);
 
         $renderer = new ViewRenderer();
         echo $renderer->render('admin.appearance.index', [
@@ -31,7 +30,6 @@ class AppearanceController
             'templates' => SectionTemplateRegistry::all(),
             'featuredProjects' => $featuredProjects,
             'featuredJournal' => $featuredJournal,
-            'featuredTech' => $featuredTech,
             'pageTitle' => 'Administration',
         ], 'admin.layout');
     }

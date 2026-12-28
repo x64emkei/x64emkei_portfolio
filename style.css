@@ -9771,6 +9771,33 @@ body.light-theme .footer-back-top {
     color: var(--crimson);
 }
 
+.footer-sub-telemetry {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-admin-link {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted, #938e8b);
+    text-decoration: none;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.footer-admin-link:hover,
+.footer-admin-link:focus-visible {
+    opacity: 1;
+    color: var(--orange, #ff6a24);
+}
+
+.footer-sep {
+    color: var(--text-muted, #938e8b);
+    opacity: 0.4;
+    font-size: 0.75rem;
+}
+
 /* ---------- COHESIVE RESPONSIVE RULES (SAME BRUTALIST CARD/NON-CARD LANGUAGE) ---------- */
 @media (max-width: 1023px) {
     .sidebar-brand {
@@ -9823,8 +9850,43 @@ body.light-theme .footer-back-top {
 }
 
 @media (max-width: 640px) {
+    body.public-body {
+        overflow-x: clip;
+    }
+
     .view-wrapper {
         padding: 18px 16px 44px;
+    }
+
+    .notif-panel {
+        top: 58px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 72vh;
+    }
+
+    .prose-content pre {
+        overflow-x: auto;
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .prose-content table {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    .dyn-hero-actions {
+        flex-direction: column;
+    }
+
+    .dyn-hero-actions .btn,
+    .dyn-hero-actions a {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
     }
 
     .footer-inner {
@@ -10698,6 +10760,15 @@ body.light-theme .footer-back-top {
     .dyn-gallery-2 {
         grid-template-columns: 1fr;
     }
+    .dyn-hero-media {
+        max-width: 280px;
+        width: 100%;
+        margin: 0 auto;
+    }
+    .console-section-head {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
     .dyn-split-reverse .dyn-split-media {
         order: 0;
     }
@@ -10935,8 +11006,8 @@ a.dyn-tech-name:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    padding: clamp(56px, 14vh, 130px) 24px clamp(52px, 12vh, 110px);
+    justify-content: center;
+    padding: 24px;
     opacity: 1;
     visibility: visible;
     transition: opacity 0.35s ease, visibility 0.35s ease;
@@ -10973,6 +11044,10 @@ a.dyn-tech-name:hover {
 }
 
 .win10-loader-bottom {
+    position: absolute;
+    bottom: clamp(48px, 13vh, 120px);
+    left: 50%;
+    transform: translateX(-50%);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -14,7 +14,7 @@ class Page extends BaseModel
                     (SELECT COUNT(*) FROM `page_sections` s WHERE s.page_id = p.id) AS section_count,
                     (SELECT COUNT(*) FROM `page_sections` s WHERE s.page_id = p.id AND s.is_enabled = 1) AS active_section_count
              FROM `pages` p
-             ORDER BY FIELD(p.slug, 'home', 'about', 'work', 'journal', 'contact', 'technojournal'), p.id ASC"
+             ORDER BY FIELD(p.slug, 'home', 'about', 'work', 'journal', 'contact'), p.id ASC"
         );
         return $stmt->fetchAll() ?: [];
     }

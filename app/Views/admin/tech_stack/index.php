@@ -5,7 +5,7 @@ use App\Services\TechIconRegistry;
     <div>
         <div class="admin-page-eyebrow">Content Management</div>
         <h1 class="admin-page-title">Technology Stack &amp; Credits</h1>
-        <p class="admin-page-subtitle">Manage the single shared list of verified technologies displayed in the footer across Portfolio, Journal, TechnoJournal, and the About page.</p>
+        <p class="admin-page-subtitle">Manage the single shared list of verified technologies displayed in the footer across Portfolio, Journal, and the About page.</p>
     </div>
 </header>
 

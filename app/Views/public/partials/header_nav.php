@@ -1,11 +1,9 @@
 <?php
 use App\Services\NavigationService;
-use App\Services\AuthService;
 
 $navItems = NavigationService::getPublicNavigation();
 $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $activeNav = $activeNav ?? '';
-$isAuthenticated = AuthService::check();
 $brandName = (string)($settings['site_brand'] ?? 'x64emkei');
 $profileName = (string)($profile['full_name'] ?? 'Michael Benedict Ordenes');
 $profileEmail = (string)($profile['email'] ?? '');
@@ -107,16 +105,8 @@ $profileEmail = (string)($profile['email'] ?? '');
             <?php endforeach; ?>
         </ul>
 
-        <!-- Secondary Publication Link (Part of x64emkei ecosystem) -->
+        <!-- Theme Toggle Utility -->
         <div class="sidebar-utility-links">
-            <a href="<?= e(url('technojournal')) ?>" class="sidebar-util-item sidebar-tj-link">
-                <span class="sidebar-util-left">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    <span>TechnoJournal</span>
-                </span>
-                <span class="sidebar-util-meta">&rarr;</span>
-            </a>
-
             <button type="button" class="sidebar-util-item" id="themeToggle" aria-label="Toggle light or dark theme">
                 <span class="sidebar-util-left">
                     <span class="theme-icon-container">
@@ -133,16 +123,6 @@ $profileEmail = (string)($profile['email'] ?? '');
                     <span class="theme-label" id="themeLabel">Dark Mode</span>
                 </span>
             </button>
-
-            <?php if ($isAuthenticated): ?>
-                <a href="<?= e(url('admin/dashboard')) ?>" class="sidebar-util-item">
-                    <span class="sidebar-util-left">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        <span>Dashboard</span>
-                    </span>
-                    <span class="sidebar-util-meta">CMS</span>
-                </a>
-            <?php endif; ?>
         </div>
     </nav>
 

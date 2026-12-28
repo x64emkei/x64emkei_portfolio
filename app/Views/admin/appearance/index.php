@@ -11,7 +11,6 @@
     <div class="console-cards-2">
         <?php foreach (($pages ?? []) as $p):
             $secs = $sectionsByPage[(int)$p['id']] ?? [];
-            if (in_array($p['slug'], ['journal', 'technojournal'], true)) continue;
         ?>
             <div style="border:1px solid var(--admin-border);padding:14px;background:var(--admin-inset);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -50,7 +49,7 @@
 
 <section class="admin-card">
     <h2 class="admin-card-title" style="margin-bottom:12px;">Currently Featured Content</h2>
-    <div class="console-cards-3">
+    <div class="console-cards-2">
         <div>
             <h3 style="font-size:0.85rem;margin:0 0 8px;">Projects</h3>
             <?php if (empty($featuredProjects)): ?><p class="muted-note">None featured.</p><?php else: ?>
@@ -61,12 +60,6 @@
             <h3 style="font-size:0.85rem;margin:0 0 8px;">Journal</h3>
             <?php if (empty($featuredJournal)): ?><p class="muted-note">None featured.</p><?php else: ?>
                 <ul class="taxonomy-list"><?php foreach ($featuredJournal as $fj): ?><li><a href="<?= e(url('admin/publishing/journal/edit/' . (int)$fj['id'])) ?>"><?= e($fj['title']) ?></a></li><?php endforeach; ?></ul>
-            <?php endif; ?>
-        </div>
-        <div>
-            <h3 style="font-size:0.85rem;margin:0 0 8px;">TechnoJournal</h3>
-            <?php if (empty($featuredTech)): ?><p class="muted-note">None featured.</p><?php else: ?>
-                <ul class="taxonomy-list"><?php foreach ($featuredTech as $ft): ?><li><a href="<?= e(url('technojournal/manage/edit/' . (int)$ft['id'])) ?>"><?= e($ft['title']) ?></a></li><?php endforeach; ?></ul>
             <?php endif; ?>
         </div>
     </div>

@@ -32,7 +32,6 @@ class CleanFoundationSeeder
             'pages' => 0,
             'sections' => 0,
             'journal_categories' => 0,
-            'technojournal_categories' => 0,
         ];
 
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
@@ -83,10 +82,9 @@ class CleanFoundationSeeder
             $summary['pages'] = count($pageIds);
             $summary['sections'] = $this->seedStarterSections($pageIds);
 
-            // 4. Separate publication categories
+            // 4. Unified Journal categories (editorial + technical)
             [$jCount, $tjCount] = $this->seedCategories();
             $summary['journal_categories'] = $jCount;
-            $summary['technojournal_categories'] = $tjCount;
 
             // 5. Accurate Technology Stack & Credits
             $summary['tech_stack'] = $this->seedTechStack();
@@ -111,9 +109,9 @@ class CleanFoundationSeeder
         $defaults = [
             ['site_brand', 'x64emkei', 'general', 'Primary brand name used in titles and masthead'],
             ['site_title', 'x64emkei', 'general', 'Website identity title'],
-            ['site_tagline', 'Personal portfolio, engineering journal, and technology publication.', 'general', 'Default website tagline'],
-            ['meta_description', 'Personal portfolio and publishing platform of Michael Benedict Ordenes (x64emkei).', 'seo', 'Default SEO meta description'],
-            ['meta_keywords', 'x64emkei, Michael Benedict Ordenes, software development, systems, Journal, TechnoJournal', 'seo', 'Default SEO meta keywords'],
+            ['site_tagline', 'Personal portfolio and technical journal.', 'general', 'Default website tagline'],
+            ['meta_description', 'Personal portfolio and journal of Michael Benedict Ordenes (x64emkei).', 'seo', 'Default SEO meta description'],
+            ['meta_keywords', 'x64emkei, Michael Benedict Ordenes, software development, systems, Journal', 'seo', 'Default SEO meta keywords'],
             ['contact_email', 'mordenes@acm.org', 'contact', 'Primary contact email address'],
             ['theme_default', 'dark', 'appearance', 'Default visual theme (dark or light)'],
             ['copyright_text', 'x64emkei', 'general', 'Footer copyright attribution'],
@@ -146,7 +144,7 @@ class CleanFoundationSeeder
             ':title' => 'Software Developer & Systems Builder',
             ':tagline' => 'Personal portfolio, engineering notes, and technology publications.',
             ':bio_short' => 'Personal space for projects, reflections, and technical writing.',
-            ':bio_full' => 'Edit this biography from the Administration Dashboard under Content Management → Personal Information.',
+            ':bio_full' => 'Personal portfolio, software projects, engineering reflections, and technical writing by Michael Benedict Ordenes.',
             ':avatar_url' => 'images/me_2.png',
             ':cover_url' => '',
             ':location' => 'Philippines',
@@ -165,7 +163,7 @@ class CleanFoundationSeeder
                 'subtitle' => 'Welcome to x64emkei',
                 'template_key' => 'home',
                 'seo_title' => 'x64emkei | Home',
-                'seo_description' => 'Personal portfolio, journal, and technology publication of Michael Benedict Ordenes (x64emkei).',
+                'seo_description' => 'Personal portfolio and journal of Michael Benedict Ordenes (x64emkei).',
             ],
             [
                 'slug' => 'about',
@@ -186,10 +184,10 @@ class CleanFoundationSeeder
             [
                 'slug' => 'journal',
                 'title' => 'Journal',
-                'subtitle' => 'Personal reflections, essays, experiences, and editorial writing.',
+                'subtitle' => 'Personal reflections, software engineering, systems architecture, AI, networking, and technical writing.',
                 'template_key' => 'journal',
                 'seo_title' => 'x64emkei | Journal',
-                'seo_description' => 'Personal editorial blog and reflections by Michael Benedict Ordenes.',
+                'seo_description' => 'Editorial and technical writing by Michael Benedict Ordenes (x64emkei) covering reflections, software development, systems, AI, and infrastructure.',
             ],
             [
                 'slug' => 'contact',
@@ -198,14 +196,6 @@ class CleanFoundationSeeder
                 'template_key' => 'contact',
                 'seo_title' => 'x64emkei | Contact',
                 'seo_description' => 'Get in touch with Michael Benedict Ordenes (x64emkei).',
-            ],
-            [
-                'slug' => 'technojournal',
-                'title' => 'TechnoJournal',
-                'subtitle' => 'Software engineering, systems architecture, AI, networking, and technical research.',
-                'template_key' => 'technojournal',
-                'seo_title' => 'x64emkei | TechnoJournal',
-                'seo_description' => 'Technology publication within x64emkei covering programming, systems, AI, networking, and infrastructure.',
             ],
         ];
 
@@ -246,8 +236,8 @@ class CleanFoundationSeeder
                     'status_text' => 'Personal Portfolio & Publications',
                     'primary_cta_label' => 'Explore Work',
                     'primary_cta_url' => '/work',
-                    'secondary_cta_label' => 'Read TechnoJournal',
-                    'secondary_cta_url' => '/technojournal',
+                    'secondary_cta_label' => 'Read Journal',
+                    'secondary_cta_url' => '/journal',
                 ],
                 'order' => 1,
             ],
@@ -265,24 +255,13 @@ class CleanFoundationSeeder
             [
                 'page' => 'home',
                 'template_type' => 'article_listing',
-                'title' => 'Recent Journal Entries',
-                'subtitle' => 'Personal reflections, notes, and editorial writing.',
-                'body_markdown' => '',
-                'image_url' => null,
-                'layout_variant' => 'editorial',
-                'config' => ['source' => 'journal', 'limit' => 3, 'featured_only' => false, 'cta_label' => 'Visit Journal', 'cta_url' => '/journal'],
-                'order' => 3,
-            ],
-            [
-                'page' => 'home',
-                'template_type' => 'article_listing',
-                'title' => 'Recent TechnoJournal Publications',
-                'subtitle' => 'Technology articles, systems engineering, programming, and research.',
+                'title' => 'Recent Journal Articles',
+                'subtitle' => 'Reflections, engineering notes, systems guides, and technical writing.',
                 'body_markdown' => '',
                 'image_url' => null,
                 'layout_variant' => 'cards',
-                'config' => ['source' => 'technojournal', 'limit' => 3, 'featured_only' => false, 'cta_label' => 'Open TechnoJournal', 'cta_url' => '/technojournal'],
-                'order' => 4,
+                'config' => ['source' => 'journal', 'limit' => 3, 'featured_only' => false, 'cta_label' => 'Visit Journal', 'cta_url' => '/journal'],
+                'order' => 3,
             ],
             [
                 'page' => 'home',
@@ -293,7 +272,7 @@ class CleanFoundationSeeder
                 'image_url' => null,
                 'layout_variant' => 'default',
                 'config' => ['limit' => 4, 'hide_when_empty' => true],
-                'order' => 5,
+                'order' => 4,
             ],
             [
                 'page' => 'home',
@@ -304,7 +283,7 @@ class CleanFoundationSeeder
                 'image_url' => null,
                 'layout_variant' => 'compact',
                 'config' => ['show_email' => true, 'show_location' => true, 'show_social' => true, 'cta_label' => 'Contact Page', 'cta_url' => '/contact'],
-                'order' => 6,
+                'order' => 5,
             ],
 
             // ABOUT
@@ -432,15 +411,12 @@ class CleanFoundationSeeder
 
     private function seedCategories(): array
     {
-        $journalCats = [
+        $allCats = [
             ['Reflections', 'reflections', 'Personal reflections, perspective, and thoughtful essays.'],
             ['Essays', 'essays', 'Long-form editorial writing and commentary.'],
             ['Experiences', 'experiences', 'Stories and lessons learned from study, work, and life.'],
             ['Announcements', 'announcements', 'Personal updates and site announcements.'],
             ['Notes', 'notes', 'Short observations, reading notes, and ideas.'],
-        ];
-
-        $techCats = [
             ['Technology', 'technology', 'General technology news, analysis, and systems commentary.'],
             ['Software Development', 'software-development', 'Architecture, engineering workflows, and building applications.'],
             ['Artificial Intelligence', 'artificial-intelligence', 'AI systems, practical workflows, evaluation, and ethics.'],
@@ -455,17 +431,14 @@ class CleanFoundationSeeder
 
         $stmt = $this->pdo->prepare(
             "INSERT INTO `article_categories` (`publication`, `name`, `slug`, `description`, `display_order`)
-             VALUES (:pub, :name, :slug, :desc, :ord)"
+             VALUES ('journal', :name, :slug, :desc, :ord)"
         );
 
-        foreach ($journalCats as $i => [$name, $slug, $desc]) {
-            $stmt->execute([':pub' => 'journal', ':name' => $name, ':slug' => $slug, ':desc' => $desc, ':ord' => $i + 1]);
-        }
-        foreach ($techCats as $i => [$name, $slug, $desc]) {
-            $stmt->execute([':pub' => 'technojournal', ':name' => $name, ':slug' => $slug, ':desc' => $desc, ':ord' => $i + 1]);
+        foreach ($allCats as $i => [$name, $slug, $desc]) {
+            $stmt->execute([':name' => $name, ':slug' => $slug, ':desc' => $desc, ':ord' => $i + 1]);
         }
 
-        return [count($journalCats), count($techCats)];
+        return [count($allCats), 0];
     }
 
     public function seedTechStack(): int

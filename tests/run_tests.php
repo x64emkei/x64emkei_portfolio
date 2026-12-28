@@ -61,22 +61,22 @@ it('Database connects and preserves owner admin account', function () {
     }
 });
 
-it('Clean foundation contains 6 system pages, starter sections, and separate categories with zero dummy articles/projects', function () {
+it('Clean foundation contains 5 system pages, starter sections, and 15 unified Journal categories with zero dummy articles/projects', function () {
     $pages = Page::allOrdered();
     $slugs = array_column($pages, 'slug');
-    foreach (['home', 'about', 'work', 'journal', 'contact', 'technojournal'] as $required) {
+    foreach (['home', 'about', 'work', 'journal', 'contact'] as $required) {
         if (!in_array($required, $slugs, true)) {
             throw new Exception("Missing system page: {$required}");
         }
     }
+    if (in_array('technojournal', $slugs, true)) {
+        throw new Exception('Legacy technojournal system page should be merged into journal.');
+    }
     if (PageSection::count() < 10) {
         throw new Exception('Expected starter dynamic page sections.');
     }
-    if (count(ArticleCategory::allByPublication(Article::PUB_JOURNAL)) !== 5) {
-        throw new Exception('Expected 5 Journal categories.');
-    }
-    if (count(ArticleCategory::allByPublication(Article::PUB_TECHNOJOURNAL)) !== 10) {
-        throw new Exception('Expected 10 TechnoJournal categories.');
+    if (count(ArticleCategory::allByPublication(Article::PUB_JOURNAL)) !== 15) {
+        throw new Exception('Expected 15 unified Journal categories.');
     }
     if (Project::count() !== 0 || Article::count() !== 0) {
         throw new Exception('Clean foundation should start with 0 dummy projects and 0 dummy articles.');
@@ -136,33 +136,58 @@ it('Page Builder creates, toggles, moves, renders, and deletes sections cleanly'
     } finally {
         PageSection::delete($secId);
     }
+
+    // Also verify templated sections work on the Journal page
+    $journal = Page::findBySlug('journal');
+    if (!$journal) {
+        throw new Exception('Journal page missing.');
+    }
+    $jMarker = 'JournalTestSection_' . bin2hex(random_bytes(3));
+    $jSecId = PageSection::createSection([
+        'page_id' => (int)$journal['id'],
+        'template_type' => 'custom_content',
+        'title' => $jMarker,
+        'body_markdown' => 'Journal **templated** intro.',
+        'visibility' => 'public',
+        'is_enabled' => 1,
+    ]);
+    try {
+        $jSections = PageSection::forPage((int)$journal['id'], true, false);
+        $renderer = new PageSectionRenderer(Profile::get() ?: [], []);
+        $jHtml = $renderer->renderAll($jSections);
+        if (!str_contains($jHtml, $jMarker) || !str_contains($jHtml, '<strong>templated</strong>')) {
+            throw new Exception('Journal templated section did not render dynamically.');
+        }
+    } finally {
+        PageSection::delete($jSecId);
+    }
 });
 
-// 4. Strict Journal vs TechnoJournal Separation & Publishing Notification Workflow
-it('PublishingService enforces separation and draft-safe publication notifications', function () {
+// 4. Unified Journal Publishing & Draft-Safe Notification Workflow
+it('PublishingService publishes to unified Journal with draft-safe notifications', function () {
     $owner = User::all('id ASC')[0];
     $authorId = (int)$owner['id'];
-    $tjCat = ArticleCategory::allByPublication(Article::PUB_TECHNOJOURNAL)[0];
-    $uniqueTitle = 'Self-Hosted Test Guide ' . substr(bin2hex(random_bytes(3)), 0, 6);
+    $cat = ArticleCategory::allByPublication(Article::PUB_JOURNAL)[0];
+    $uniqueTitle = 'Unified Journal Test Guide ' . substr(bin2hex(random_bytes(3)), 0, 6);
 
     // A) Create as DRAFT
     $draft = PublishingService::saveArticle([
         'title' => $uniqueTitle,
         'content' => "## Overview\n\nTechnical **content** test.",
-        'category_id' => (int)$tjCat['id'],
+        'category_id' => (int)$cat['id'],
         'tags_input' => 'TestTag, Infrastructure',
         'status' => 'draft',
         'visibility' => 'public',
         'notify_on_publish' => 1,
-    ], Article::PUB_TECHNOJOURNAL, $authorId);
+    ], Article::PUB_JOURNAL, $authorId);
 
     $artId = (int)$draft['id'];
     $slug = (string)$draft['slug'];
 
     try {
         // Draft must NOT be publicly visible or create active public notifications
-        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) !== null) {
-            throw new Exception('Draft TechnoJournal article leaked publicly.');
+        if (Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, false) !== null) {
+            throw new Exception('Draft Journal article leaked publicly.');
         }
         foreach (Notification::getPublicActive(20) as $n) {
             if ((int)($n['article_id'] ?? 0) === $artId) {
@@ -170,30 +195,27 @@ it('PublishingService enforces separation and draft-safe publication notificatio
             }
         }
 
-        // B) PUBLISH -> visible in TechnoJournal ONLY, NOT Journal, notification generated
-        PublishingService::setStatus($artId, Article::PUB_TECHNOJOURNAL, 'published', $authorId);
+        // B) PUBLISH -> visible in unified Journal and notification links to /journal/{slug}
+        PublishingService::setStatus($artId, Article::PUB_JOURNAL, 'published', $authorId);
 
-        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) === null) {
-            throw new Exception('Published TechnoJournal article not returned in public query.');
-        }
-        if (Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, false) !== null) {
-            throw new Exception('TechnoJournal article leaked into Journal collection!');
+        if (Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, false) === null) {
+            throw new Exception('Published Journal article not returned in public query.');
         }
 
         $foundNotif = false;
         foreach (Notification::getPublicActive(20) as $n) {
-            if ((int)($n['article_id'] ?? 0) === $artId && str_contains((string)$n['link_url'], '/technojournal/' . $slug)) {
+            if ((int)($n['article_id'] ?? 0) === $artId && str_contains((string)$n['link_url'], '/journal/' . $slug)) {
                 $foundNotif = true;
                 break;
             }
         }
         if (!$foundNotif) {
-            throw new Exception('Publishing article did not generate linked public notification.');
+            throw new Exception('Publishing article did not generate linked /journal/ notification.');
         }
 
         // C) UNPUBLISH -> removed from public view and notifications
-        PublishingService::setStatus($artId, Article::PUB_TECHNOJOURNAL, 'draft', $authorId);
-        if (Article::findBySlugAndPublication(Article::PUB_TECHNOJOURNAL, $slug, false) !== null) {
+        PublishingService::setStatus($artId, Article::PUB_JOURNAL, 'draft', $authorId);
+        if (Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, false) !== null) {
             throw new Exception('Unpublished article stayed publicly visible.');
         }
         foreach (Notification::getPublicActive(20) as $n) {
@@ -202,7 +224,7 @@ it('PublishingService enforces separation and draft-safe publication notificatio
             }
         }
     } finally {
-        PublishingService::deleteArticle($artId, Article::PUB_TECHNOJOURNAL, $authorId);
+        PublishingService::deleteArticle($artId, Article::PUB_JOURNAL, $authorId);
         $pdo = Database::getConnection();
         $pdo->prepare("DELETE FROM `article_tags` WHERE `slug` IN ('testtag', 'infrastructure')")->execute();
     }

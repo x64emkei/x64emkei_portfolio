@@ -40,6 +40,7 @@ x64emkei_portfolio.zip
 .env.*
 !.env.example
 config.local.php
+config/*.local.php
 ftp.config.php
 secrets/
 private/

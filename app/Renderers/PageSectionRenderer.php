@@ -106,30 +106,13 @@ final class PageSectionRenderer
                     break;
 
                 case 'article_listing':
-                    $source = (string)($config['source'] ?? 'journal');
                     $limit = max(1, min(12, (int)($config['limit'] ?? 3)));
                     $featuredOnly = !empty($config['featured_only']);
-                    $articles = [];
-                    if ($source === 'both') {
-                        $j = $featuredOnly
-                            ? Article::getFeaturedByPublication(Article::PUB_JOURNAL, $limit)
-                            : Article::getPublishedByPublication(Article::PUB_JOURNAL, $limit);
-                        $t = $featuredOnly
-                            ? Article::getFeaturedByPublication(Article::PUB_TECHNOJOURNAL, $limit)
-                            : Article::getPublishedByPublication(Article::PUB_TECHNOJOURNAL, $limit);
-                        $articles = array_merge($j, $t);
-                        usort($articles, static fn(array $a, array $b): int =>
-                            strcmp((string)($b['published_at'] ?? $b['created_at']), (string)($a['published_at'] ?? $a['created_at']))
-                        );
-                        $articles = array_slice($articles, 0, $limit);
-                    } else {
-                        $pub = ($source === Article::PUB_TECHNOJOURNAL) ? Article::PUB_TECHNOJOURNAL : Article::PUB_JOURNAL;
-                        $articles = $featuredOnly
-                            ? Article::getFeaturedByPublication($pub, $limit)
-                            : Article::getPublishedByPublication($pub, $limit);
-                    }
+                    $articles = $featuredOnly
+                        ? Article::getFeaturedByPublication(Article::PUB_JOURNAL, $limit)
+                        : Article::getPublishedByPublication(Article::PUB_JOURNAL, $limit);
                     $ctx['articles'] = $articles;
-                    $ctx['articleSource'] = $source;
+                    $ctx['articleSource'] = Article::PUB_JOURNAL;
                     break;
 
                 case 'timeline':
@@ -148,8 +131,7 @@ final class PageSectionRenderer
                     $stats = [];
                     if (!empty($config['show_auto_stats'])) {
                         $stats[] = ['value' => (string)Project::count('`is_published` = 1'), 'label' => 'Published Projects', 'note' => 'Work'];
-                        $stats[] = ['value' => (string)Article::countPublishedByPublication(Article::PUB_JOURNAL), 'label' => 'Journal Entries', 'note' => 'Editorial'];
-                        $stats[] = ['value' => (string)Article::countPublishedByPublication(Article::PUB_TECHNOJOURNAL), 'label' => 'TechnoJournal Articles', 'note' => 'Tech'];
+                        $stats[] = ['value' => (string)Article::countPublishedByPublication(Article::PUB_JOURNAL), 'label' => 'Journal Articles', 'note' => 'Journal'];
                         $stats[] = ['value' => (string)Certification::count('`is_published` = 1'), 'label' => 'Certifications', 'note' => 'Verified'];
                     }
                     if (!empty($config['custom_items']) && is_array($config['custom_items'])) {

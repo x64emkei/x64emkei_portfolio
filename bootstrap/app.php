@@ -101,6 +101,7 @@ if (session_status() === PHP_SESSION_NONE) {
         'samesite' => 'Lax', // Compatible with external redirects while protecting CSRF
     ]);
     session_name($appConfig['session_name'] ?? 'X64EMKEI_SESSID');
+    session_cache_limiter('');
     session_start();
 }
 

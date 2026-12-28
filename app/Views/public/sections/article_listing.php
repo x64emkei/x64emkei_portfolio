@@ -1,15 +1,14 @@
 <?php
-$heading = trim((string)($section['title'] ?? 'Recent Articles'));
+$heading = trim((string)($section['title'] ?? 'Recent Journal Articles'));
 $subtitle = trim((string)($section['subtitle'] ?? ''));
 $items = $articles ?? [];
-$source = (string)($articleSource ?? ($config['source'] ?? 'journal'));
 $ctaLabel = trim((string)($config['cta_label'] ?? ''));
 $ctaUrl = trim((string)($config['cta_url'] ?? ''));
-if ($ctaLabel === '') {
-    $ctaLabel = $source === 'technojournal' ? 'Open TechnoJournal' : 'Visit Journal';
+if ($ctaLabel === '' || $ctaLabel === 'Open TechnoJournal') {
+    $ctaLabel = 'Visit Journal';
 }
-if ($ctaUrl === '') {
-    $ctaUrl = $source === 'technojournal' ? '/technojournal' : '/journal';
+if ($ctaUrl === '' || $ctaUrl === '/technojournal') {
+    $ctaUrl = '/journal';
 }
 $resolveLink = static fn(string $u): string => preg_match('#^https?://#i', $u) ? $u : url(ltrim($u, '/'));
 ?>
@@ -24,13 +23,12 @@ $resolveLink = static fn(string $u): string => preg_match('#^https?://#i', $u) ?
 
     <?php if (empty($items)): ?>
         <div class="console-card empty-state-inline">
-            No articles published in <?= e($source === 'technojournal' ? 'TechnoJournal' : ($source === 'both' ? 'Journal or TechnoJournal' : 'Journal')) ?> yet.
+            No articles published in Journal yet.
         </div>
     <?php elseif ($variant === 'cards'): ?>
         <div class="console-cards-3">
             <?php foreach ($items as $art):
-                $pub = (string)($art['publication'] ?? 'journal');
-                $artUrl = url(($pub === 'technojournal' ? 'technojournal/' : 'journal/') . $art['slug']);
+                $artUrl = url('journal/' . $art['slug']);
                 $pubDate = !empty($art['published_at']) ? date('M j, Y', strtotime((string)$art['published_at'])) : '';
                 $img = trim((string)($art['featured_image'] ?? ''));
             ?>
@@ -42,7 +40,7 @@ $resolveLink = static fn(string $u): string => preg_match('#^https?://#i', $u) ?
                 <?php endif; ?>
                 <div class="dyn-card-body">
                     <div class="dyn-card-meta-row">
-                        <span class="console-count-pill"><?= e($art['category_name'] ?? ($pub === 'technojournal' ? 'TechnoJournal' : 'Journal')) ?></span>
+                        <span class="console-count-pill"><?= e($art['category_name'] ?? 'Journal') ?></span>
                         <?php if ($pubDate !== ''): ?><span class="console-row-meta"><?= e($pubDate) ?></span><?php endif; ?>
                     </div>
                     <h3 class="console-row-title"><a href="<?= e($artUrl) ?>"><?= e($art['title']) ?></a></h3>
@@ -58,8 +56,7 @@ $resolveLink = static fn(string $u): string => preg_match('#^https?://#i', $u) ?
     <?php else: ?>
         <div class="console-list">
             <?php foreach ($items as $art):
-                $pub = (string)($art['publication'] ?? 'journal');
-                $artUrl = url(($pub === 'technojournal' ? 'technojournal/' : 'journal/') . $art['slug']);
+                $artUrl = url('journal/' . $art['slug']);
                 $pubDate = !empty($art['published_at']) ? date('M j, Y', strtotime((string)$art['published_at'])) : '';
             ?>
             <article class="console-row">
@@ -68,7 +65,7 @@ $resolveLink = static fn(string $u): string => preg_match('#^https?://#i', $u) ?
                     <?php if (!empty($art['excerpt'])): ?><p class="console-row-sub"><?= e($art['excerpt']) ?></p><?php endif; ?>
                 </div>
                 <div class="console-row-meta">
-                    <?= e($art['category_name'] ?? ($pub === 'technojournal' ? 'TechnoJournal' : 'Journal')) ?>
+                    <?= e($art['category_name'] ?? 'Journal') ?>
                     <?php if ($pubDate !== ''): ?> &middot; <?= e($pubDate) ?><?php endif; ?>
                 </div>
                 <a href="<?= e($artUrl) ?>" class="console-row-link">Read &rarr;</a>

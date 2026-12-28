@@ -37,6 +37,6 @@ $hasSections = !empty($sections);
 <?php else: ?>
     <div class="console-card empty-state-card">
         <h2 class="empty-state-title">No sections configured</h2>
-        <p class="empty-state-desc">Add and organize sections for this page from the Administration Dashboard under Pages &rarr; <?= e($pageTitleHeading) ?>.</p>
+        <p class="empty-state-desc">Content for this page is coming soon.</p>
     </div>
 <?php endif; ?>

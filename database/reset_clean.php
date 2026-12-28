@@ -39,5 +39,5 @@ echo "  Preserved media: {$summary['preserved_media']}\n";
 echo "  Seeded pages: {$summary['pages']}\n";
 echo "  Seeded starter sections: {$summary['sections']}\n";
 echo "  Seeded Journal categories: {$summary['journal_categories']}\n";
-echo "  Seeded TechnoJournal categories: {$summary['technojournal_categories']}\n";
+echo "  Seeded Technology Stack items: " . ($summary['tech_stack'] ?? 0) . "\n";
 echo "[DONE] Clean foundation ready.\n";

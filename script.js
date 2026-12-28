@@ -11,15 +11,24 @@
     const loader = document.getElementById('win10Loader');
     if (!loader) return;
 
-    const startTime = (typeof performance !== 'undefined' && performance.now)
-        ? performance.now()
-        : Date.now();
+    const getNow = () => (
+        typeof performance !== 'undefined' && performance.now
+            ? performance.now()
+            : Date.now()
+    );
+    const startTime = getNow();
     const prefersReducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
-    const minDisplayMs = prefersReducedMotion ? 0 : 650;
-    const maxWaitMs = 2500;
+
+    let alreadyBooted = false;
+    try {
+        alreadyBooted = sessionStorage.getItem('x64emkei_booted') === '1';
+    } catch (_) {}
+
+    const maxWaitMs = prefersReducedMotion ? 1200 : 6500;
     let dismissed = false;
+    let scheduled = false;
 
     const dismissLoader = (immediate = false) => {
         if (dismissed) return;
@@ -40,12 +49,61 @@
         window.setTimeout(finalize, prefersReducedMotion ? 160 : 380);
     };
 
+    const computeTargetDuration = (elapsed) => {
+        if (prefersReducedMotion) return 200;
+
+        let actualLoadMs = elapsed;
+        let uncachedCount = 0;
+        let cachedCount = 0;
+
+        try {
+            if (typeof performance !== 'undefined' && performance.getEntriesByType) {
+                const navEntries = performance.getEntriesByType('navigation');
+                const navEntry = navEntries && navEntries.length > 0 ? navEntries[0] : null;
+                if (navEntry) {
+                    const navLoad = navEntry.loadEventEnd || navEntry.domComplete || elapsed;
+                    actualLoadMs = Math.max(elapsed, navLoad);
+                }
+                const resources = performance.getEntriesByType('resource') || [];
+                resources.forEach((r) => {
+                    if (typeof r.transferSize === 'number') {
+                        if (r.transferSize > 0) {
+                            uncachedCount++;
+                        } else if (typeof r.encodedBodySize === 'number' && r.encodedBodySize > 0) {
+                            cachedCount++;
+                        }
+                    }
+                });
+            }
+        } catch (_) {}
+
+        const isWarmCached = alreadyBooted && (cachedCount >= uncachedCount || uncachedCount <= 2);
+        let targetDurationMs;
+
+        if (isWarmCached) {
+            const jitter = Math.floor(Math.random() * 140);
+            const raw = 1000 + Math.round(actualLoadMs * 0.35) + Math.min(420, uncachedCount * 35) + jitter;
+            targetDurationMs = Math.max(1050, Math.min(1900, raw));
+        } else {
+            const jitter = Math.floor(Math.random() * 180);
+            const raw = 1600 + Math.round(actualLoadMs * 0.45) + Math.min(560, uncachedCount * 40) + jitter;
+            targetDurationMs = Math.max(1650, Math.min(3000, raw));
+        }
+
+        try {
+            sessionStorage.setItem('x64emkei_booted', '1');
+            sessionStorage.setItem('x64emkei_last_boot_ms', String(targetDurationMs));
+        } catch (_) {}
+
+        return targetDurationMs;
+    };
+
     const scheduleDismiss = () => {
-        const now = (typeof performance !== 'undefined' && performance.now)
-            ? performance.now()
-            : Date.now();
-        const elapsed = now - startTime;
-        const delay = Math.max(0, minDisplayMs - elapsed);
+        if (scheduled || dismissed) return;
+        scheduled = true;
+        const elapsed = Math.max(0, getNow() - startTime);
+        const targetDurationMs = computeTargetDuration(elapsed);
+        const delay = Math.max(0, targetDurationMs - elapsed);
         if (delay === 0) {
             dismissLoader(false);
         } else {
@@ -53,11 +111,22 @@
         }
     };
 
-    if (document.readyState === 'complete') {
-        scheduleDismiss();
-    } else {
-        window.addEventListener('load', scheduleDismiss, { once: true });
-    }
+    const waitForLoad = new Promise((resolve) => {
+        if (document.readyState === 'complete') {
+            resolve();
+        } else {
+            window.addEventListener('load', resolve, { once: true });
+        }
+    });
+
+    const waitForFonts = (document.fonts && document.fonts.ready)
+        ? Promise.race([
+            document.fonts.ready.catch(() => {}),
+            new Promise((resolve) => window.setTimeout(resolve, 1400)),
+        ])
+        : Promise.resolve();
+
+    Promise.all([waitForLoad, waitForFonts]).then(scheduleDismiss);
 
     window.setTimeout(() => dismissLoader(false), maxWaitMs);
 

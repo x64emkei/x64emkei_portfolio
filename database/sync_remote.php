@@ -4,16 +4,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/../bootstrap/autoload.php';
 require_once __DIR__ . '/../bootstrap/app.php';
 
+use App\Services\AuthService;
 use Database\Database;
 use Database\MigrationRunner;
-use Database\Seeders\PortfolioDataSeeder;
 
-$key = $_GET['key'] ?? '';
-$auth = isset($_SESSION['user_id']);
-
-if (!$auth && $key !== 'x64emkei') {
+if (!AuthService::check()) {
     http_response_code(403);
-    die('ACCESS DENIED // Pass ?key=x64emkei or authenticate in Control Deck.');
+    die('ACCESS DENIED // Authenticate via /admin/login first.');
 }
 
 header('Content-Type: application/json; charset=utf-8');
@@ -23,30 +20,29 @@ try {
     $runner = new MigrationRunner($pdo);
     $migResult = $runner->run();
 
-    $seeder = new PortfolioDataSeeder($pdo);
-    $seeder->run(true);
-
     $counts = [
+        'pages' => (int)$pdo->query("SELECT COUNT(*) FROM `pages`")->fetchColumn(),
+        'page_sections' => (int)$pdo->query("SELECT COUNT(*) FROM `page_sections`")->fetchColumn(),
+        'article_categories' => (int)$pdo->query("SELECT COUNT(*) FROM `article_categories`")->fetchColumn(),
+        'articles' => (int)$pdo->query("SELECT COUNT(*) FROM `articles`")->fetchColumn(),
+        'downloads' => (int)$pdo->query("SELECT COUNT(*) FROM `downloads`")->fetchColumn(),
         'projects' => (int)$pdo->query("SELECT COUNT(*) FROM `projects`")->fetchColumn(),
-        'hardware_nodes' => (int)$pdo->query("SELECT COUNT(*) FROM `hardware_nodes`")->fetchColumn(),
-        'skills' => (int)$pdo->query("SELECT COUNT(*) FROM `skills`")->fetchColumn(),
-        'experiences' => (int)$pdo->query("SELECT COUNT(*) FROM `experiences`")->fetchColumn(),
-        'education' => (int)$pdo->query("SELECT COUNT(*) FROM `education`")->fetchColumn(),
-        'achievements' => (int)$pdo->query("SELECT COUNT(*) FROM `achievements`")->fetchColumn(),
-        'services' => (int)$pdo->query("SELECT COUNT(*) FROM `services`")->fetchColumn(),
-        'sections' => (int)$pdo->query("SELECT COUNT(*) FROM `portfolio_sections`")->fetchColumn(),
-        'social_links' => (int)$pdo->query("SELECT COUNT(*) FROM `social_links`")->fetchColumn(),
+        'tech_stack_items' => (int)$pdo->query("SELECT COUNT(*) FROM `tech_stack_items`")->fetchColumn(),
+        'notifications' => (int)$pdo->query("SELECT COUNT(*) FROM `notifications`")->fetchColumn(),
+        'media' => (int)$pdo->query("SELECT COUNT(*) FROM `media`")->fetchColumn(),
+        'users' => (int)$pdo->query("SELECT COUNT(*) FROM `users`")->fetchColumn(),
     ];
 
     echo json_encode([
         'status' => 'success',
-        'message' => 'All portfolio dataset records successfully synchronized to MySQL!',
-        'records' => $counts
+        'message' => 'Database migrations verified and synchronized.',
+        'migrations' => $migResult,
+        'records' => $counts,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 } catch (\Throwable $e) {
     http_response_code(500);
     echo json_encode([
         'status' => 'error',
-        'message' => $e->getMessage()
+        'message' => $e->getMessage(),
     ], JSON_PRETTY_PRINT);
 }

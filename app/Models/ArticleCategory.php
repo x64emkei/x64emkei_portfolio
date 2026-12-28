@@ -59,7 +59,7 @@ class ArticleCategory extends BaseModel
                 VALUES (:pub, :name, :slug, :desc, :ord)";
         $stmt = Database::getConnection()->prepare($sql);
         $stmt->execute([
-            ':pub' => in_array($publication, ['journal', 'technojournal'], true) ? $publication : 'journal',
+            ':pub' => 'journal',
             ':name' => $name,
             ':slug' => $slug,
             ':desc' => trim($description) ?: null,

@@ -18,7 +18,7 @@ if (empty($items) && !$showEmpty) {
 
     <?php if (empty($items)): ?>
         <div class="console-card empty-state-inline">
-            <span>No projects published yet. Add projects from the Administration Dashboard under Content Management &rarr; Projects.</span>
+            <span>No featured projects published yet.</span>
         </div>
     <?php elseif ($variant === 'list'): ?>
         <div class="console-list">

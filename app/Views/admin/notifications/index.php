@@ -16,7 +16,7 @@
         </div>
         <div class="form-group"><label class="form-label" for="nMsg">Message *</label><textarea id="nMsg" name="message" class="form-control" rows="2" required placeholder="Concise announcement description..."></textarea></div>
         <div class="editor-row-2">
-            <div class="form-group"><label class="form-label" for="nLink">Link URL (optional)</label><input type="text" id="nLink" name="link_url" class="form-control" placeholder="/technojournal"></div>
+            <div class="form-group"><label class="form-label" for="nLink">Link URL (optional)</label><input type="text" id="nLink" name="link_url" class="form-control" placeholder="/journal"></div>
             <div class="form-group"><label class="form-label" for="nLinkLbl">Link Label</label><input type="text" id="nLinkLbl" name="link_label" class="form-control" value="Read more"></div>
         </div>
         <div class="editor-row-2">

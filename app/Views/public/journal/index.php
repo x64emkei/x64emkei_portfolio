@@ -2,6 +2,12 @@
 $hasSearch = trim((string)($search ?? '')) !== '';
 $listArticles = $articles ?? [];
 ?>
+<?php if (!$hasSearch && !empty($renderedSectionsHtml)): ?>
+    <div class="journal-custom-sections dynamic-sections-stack">
+        <?= $renderedSectionsHtml ?>
+    </div>
+<?php endif; ?>
+
 <?php if ($hasSearch): ?>
     <div class="journal-filter-banner">
         <span>Search results for <strong>&ldquo;<?= e($search) ?>&rdquo;</strong> (<?= count($listArticles) ?>)</span>
@@ -143,9 +149,9 @@ $listArticles = $articles ?? [];
         <?php endif; ?>
 
         <div class="journal-aside-block journal-aside-cross">
-            <h3 class="journal-aside-title">Also on x64emkei</h3>
-            <p>Looking for programming tutorials, systems administration, AI, and networking?</p>
-            <a href="<?= e(url('technojournal')) ?>" class="journal-read-link">Explore TechnoJournal &rarr;</a>
+            <h3 class="journal-aside-title">Resources &amp; Downloads</h3>
+            <p>Browse guides, checklists, templates, documents, and attachments linked to Journal articles.</p>
+            <a href="<?= e(url('journal/downloads')) ?>" class="journal-read-link">Open Downloads &rarr;</a>
         </div>
     </aside>
 </div>

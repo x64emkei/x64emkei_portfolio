@@ -62,6 +62,10 @@ foreach ($f in $copyFiles) {
     }
 }
 
+# 4b. Explicitly strip any .env* or local PHP secret override files from deploy package
+Get-ChildItem -Path $deployDir -Force -Filter ".env*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path "$deployDir\config" -Force -Filter "*.local.php" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+
 # 5. Create deployment zip
 Write-Host "`nCompressing production archive to: deploy\x64emkei_portfolio_deploy.zip" -ForegroundColor Cyan
 Compress-Archive -Path "$deployDir\*" -DestinationPath $zipFile -CompressionLevel Optimal

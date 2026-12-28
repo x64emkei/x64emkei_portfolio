@@ -1,7 +1,7 @@
 <?php
 $slug = (string)$page['slug'];
 $publicRoute = $slug === 'home' ? '/' : '/' . $slug;
-$isPublicationPage = in_array($slug, ['journal', 'technojournal'], true);
+$isPublicationPage = ($slug === 'journal');
 ?>
 <header class="admin-page-header">
     <div>
@@ -61,16 +61,14 @@ $isPublicationPage = in_array($slug, ['journal', 'technojournal'], true);
 
 <?php if ($isPublicationPage): ?>
     <div class="admin-card" style="margin-bottom:24px;">
-        <h2 class="admin-card-title"><?= e($page['title']) ?> uses a dedicated publication template</h2>
-        <p class="admin-card-subtitle">Its masthead title, subtitle, and SEO metadata are edited above. Manage articles, drafts, categories, and tags in Publishing.</p>
+        <h2 class="admin-card-title"><?= e($page['title']) ?> Publishing Shortcuts</h2>
+        <p class="admin-card-subtitle">Manage articles, drafts, categories, tags, and downloads below. Any optional templated Page Builder sections added on this page render above the Journal feed.</p>
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="<?= e(url('admin/publishing/' . $slug)) ?>" class="btn-admin btn-admin-primary btn-admin-sm">Manage <?= e($page['title']) ?> Articles</a>
-            <?php if ($slug === 'technojournal'): ?>
-                <a href="<?= e(url('technojournal/manage')) ?>" class="btn-admin btn-admin-outline btn-admin-sm">Open TechnoJournal Studio &nearr;</a>
-            <?php endif; ?>
+            <a href="<?= e(url('admin/publishing/journal')) ?>" class="btn-admin btn-admin-primary btn-admin-sm">Manage Journal Articles</a>
+            <a href="<?= e(url('admin/publishing/downloads')) ?>" class="btn-admin btn-admin-outline btn-admin-sm">Manage Downloads</a>
         </div>
     </div>
-<?php else: ?>
+<?php endif; ?>
 
 <!-- Existing Ordered Sections -->
 <section class="admin-section" style="margin-bottom:28px;">
@@ -207,21 +205,12 @@ $isPublicationPage = in_array($slug, ['journal', 'technojournal'], true);
                         <?php elseif ($tType === 'project_grid'): ?>
                             <label class="editor-check"><input type="checkbox" name="cfg_show_filters" value="1" <?= ($cfg['show_filters'] ?? true) ? 'checked' : '' ?>><span>Show category filter tabs</span></label>
                         <?php elseif ($tType === 'article_listing'): ?>
+                            <input type="hidden" name="cfg_source" value="journal">
                             <div class="editor-row-2">
-                                <div class="form-group">
-                                    <label class="form-label">Publication Source</label>
-                                    <select name="cfg_source" class="form-control">
-                                        <option value="journal" <?= ($cfg['source'] ?? 'journal') === 'journal' ? 'selected' : '' ?>>Journal</option>
-                                        <option value="technojournal" <?= ($cfg['source'] ?? '') === 'technojournal' ? 'selected' : '' ?>>TechnoJournal</option>
-                                        <option value="both" <?= ($cfg['source'] ?? '') === 'both' ? 'selected' : '' ?>>Both Combined</option>
-                                    </select>
-                                </div>
                                 <div class="form-group"><label class="form-label">Max Articles</label><input type="number" name="cfg_limit" min="1" max="12" class="form-control" value="<?= (int)($cfg['limit'] ?? 3) ?>"></div>
+                                <div class="form-group"><label class="form-label">Link Label</label><input type="text" name="cfg_cta_label" class="form-control" value="<?= e($cfg['cta_label'] ?? '') ?>" placeholder="Visit Journal"></div>
                             </div>
-                            <div class="editor-row-2">
-                                <div class="form-group"><label class="form-label">Link Label</label><input type="text" name="cfg_cta_label" class="form-control" value="<?= e($cfg['cta_label'] ?? '') ?>"></div>
-                                <div class="form-group"><label class="form-label">Link URL</label><input type="text" name="cfg_cta_url" class="form-control" value="<?= e($cfg['cta_url'] ?? '') ?>"></div>
-                            </div>
+                            <div class="form-group"><label class="form-label">Link URL</label><input type="text" name="cfg_cta_url" class="form-control" value="<?= e($cfg['cta_url'] ?? '') ?>" placeholder="/journal"></div>
                             <label class="editor-check"><input type="checkbox" name="cfg_featured_only" value="1" <?= !empty($cfg['featured_only']) ? 'checked' : '' ?>><span>Featured articles only</span></label>
                         <?php elseif ($tType === 'timeline'):
                             $customLines = array_map(static fn(array $r): string => implode(' | ', [$r['title'] ?? '', $r['subtitle'] ?? '', $r['period'] ?? '', $r['description'] ?? '']), (array)($cfg['custom_items'] ?? []));
@@ -241,7 +230,7 @@ $isPublicationPage = in_array($slug, ['journal', 'technojournal'], true);
                         <?php elseif ($tType === 'stats_highlights'):
                             $statLines = array_map(static fn(array $r): string => implode(' | ', [$r['value'] ?? '', $r['label'] ?? '', $r['note'] ?? '']), (array)($cfg['custom_items'] ?? []));
                         ?>
-                            <label class="editor-check"><input type="checkbox" name="cfg_show_auto_stats" value="1" <?= !empty($cfg['show_auto_stats']) ? 'checked' : '' ?>><span>Include live database counts (Projects, Journal, TechnoJournal, Certifications)</span></label>
+                            <label class="editor-check"><input type="checkbox" name="cfg_show_auto_stats" value="1" <?= !empty($cfg['show_auto_stats']) ? 'checked' : '' ?>><span>Include live database counts (Projects, Journal Articles, Certifications)</span></label>
                             <div class="form-group">
                                 <label class="form-label">Custom Highlights (one per line: Value | Label | Note)</label>
                                 <textarea name="cfg_custom_items" class="form-control" rows="3"><?= e(implode("\n", $statLines)) ?></textarea>
@@ -377,7 +366,5 @@ $isPublicationPage = in_array($slug, ['journal', 'technojournal'], true);
         <button type="submit" class="btn-admin btn-admin-primary">+ Add Section</button>
     </form>
 </section>
-
-<?php endif; ?>
 
 <?php require dirname(__DIR__) . '/partials/media_picker.php'; ?>

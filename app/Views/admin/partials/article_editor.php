@@ -1,9 +1,7 @@
 <?php
 /**
  * Shared Long-Form Technical & Editorial Article Editor
- * Used identically by:
- *   - /admin/publishing/{journal,technojournal}/{create,edit}
- *   - /technojournal/manage/{create,edit}
+ * Used by /admin/publishing/journal/{create,edit}
  */
 $isEdit = !empty($article['id']);
 $valTitle = (string)($article['title'] ?? '');
@@ -30,7 +28,7 @@ if (!empty($article['published_at'])) {
 }
 $uploadEndpoint = (string)($uploadJsonUrl ?? url('admin/media/upload-json'));
 $mediaListUrl = url('admin/media/json');
-$pubLabel = ($publication ?? 'journal') === 'technojournal' ? 'TechnoJournal' : 'Journal';
+$pubLabel = 'Journal';
 ?>
 <form method="POST" action="<?= e($formAction) ?>" enctype="multipart/form-data" class="editor-shell" id="articleEditorForm" data-upload-url="<?= e($uploadEndpoint) ?>" data-media-url="<?= e($mediaListUrl) ?>">
     <?= csrf_field() ?>
@@ -206,7 +204,7 @@ $pubLabel = ($publication ?? 'journal') === 'technojournal' ? 'TechnoJournal' : 
                 </div>
             </div>
 
-            <?php if ($isEdit && ($publication ?? 'journal') === 'journal'): ?>
+            <?php if ($isEdit): ?>
             <div class="editor-card">
                 <h3 class="editor-card-title">Associated Downloads</h3>
                 <?php if (empty($articleDownloads)): ?>

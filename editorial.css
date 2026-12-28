@@ -10,6 +10,7 @@ body.journal-body {
     min-height: 100vh;
     background: var(--bg-canvas, #191818);
     color: var(--text-primary, #f7f5f4);
+    overflow-x: clip;
 }
 
 .journal-container {
@@ -222,6 +223,12 @@ body.journal-body {
 .journal-main {
     flex: 1;
     padding: 40px 0 64px;
+}
+
+.journal-custom-sections {
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 2px solid var(--border, #363434);
 }
 
 .journal-featured {
@@ -536,6 +543,39 @@ body.journal-body {
     line-height: 1.78;
 }
 
+.journal-reader-prose pre {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    font-size: 0.84rem;
+}
+
+.journal-reader-prose code {
+    word-break: break-word;
+}
+
+.journal-reader-prose pre code {
+    word-break: normal;
+}
+
+.journal-reader-prose table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+.journal-reader-prose img {
+    max-width: 100%;
+    height: auto;
+}
+
+.journal-entry-title,
+.journal-reader-title,
+.journal-featured-title {
+    overflow-wrap: anywhere;
+}
+
 .journal-reader-tags {
     display: flex;
     flex-wrap: wrap;
@@ -606,12 +646,61 @@ body.journal-body {
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     .ed-top-inner {
-        padding: 0 14px;
+        height: auto;
+        min-height: 52px;
+        flex-wrap: wrap;
+        padding: 0;
+        gap: 0;
     }
-    .journal-container {
-        padding: 0 16px;
+    .ed-brand {
+        padding: 12px 16px;
+        flex: 1 1 auto;
+    }
+    .ed-top-actions {
+        padding: 8px 16px;
+    }
+    .ed-primary-nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 0 12px;
+        min-height: 42px;
+        border-top: 1px solid var(--border, #363434);
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .ed-primary-nav::-webkit-scrollbar,
+    .journal-subnav-links::-webkit-scrollbar {
+        display: none;
+    }
+    .ed-primary-nav a {
+        padding: 10px 6px;
+        font-size: 0.74rem;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .journal-subnav {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px 0 12px;
+    }
+    .journal-subnav-links {
+        width: 100%;
+        gap: 14px;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .journal-subnav-links a {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        padding-bottom: 2px;
     }
     .journal-search-form {
         width: 100%;
@@ -619,6 +708,72 @@ body.journal-body {
     .journal-search-form input {
         flex: 1;
         width: auto;
+        min-height: 42px;
+        font-size: 16px;
+    }
+    .journal-search-form button {
+        min-height: 42px;
+        padding: 8px 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .journal-container {
+        padding: 0 16px;
+    }
+    .journal-masthead {
+        padding: 18px 0 0;
+    }
+    .journal-masthead-top {
+        margin-bottom: 12px;
+    }
+    .journal-masthead-brand {
+        padding-bottom: 16px;
+    }
+    .journal-tagline {
+        font-size: 0.94rem;
+    }
+    .journal-main {
+        padding: 24px 0 48px;
+    }
+    .journal-custom-sections {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+    }
+    .journal-featured {
+        gap: 18px;
+        padding-bottom: 24px;
+        margin-bottom: 28px;
+    }
+    .journal-entry-card {
+        padding: 18px 0;
+        gap: 14px;
+    }
+    .journal-entry-thumb {
+        order: -1;
+    }
+    .journal-grid-layout {
+        gap: 32px;
+    }
+    .journal-aside-list a {
+        padding: 10px 0;
+    }
+    .journal-tag-cloud {
+        gap: 8px;
+    }
+    .journal-tag-cloud .journal-tag {
+        padding: 6px 10px;
+    }
+    .journal-reader-prose {
+        font-size: 1rem;
+        line-height: 1.72;
+    }
+    .journal-reader-nav {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .journal-dl-btn {
+        min-height: 44px;
     }
 }
 

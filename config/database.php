@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Loads environment variables with safe defaults for local development.
  */
 
-return [
+$config = [
     'driver' => env('DB_CONNECTION', 'mysql'),
     'host' => env('DB_HOST', '127.0.0.1'),
     'port' => (int)env('DB_PORT', 3306),
@@ -23,3 +23,13 @@ return [
     // SQLite configuration for fallback or lightweight isolated tests
     'sqlite_path' => dirname(__DIR__) . '/storage/database.sqlite',
 ];
+
+$localOverride = __DIR__ . '/database.local.php';
+if (is_file($localOverride)) {
+    $override = require $localOverride;
+    if (is_array($override)) {
+        $config = array_merge($config, $override);
+    }
+}
+
+return $config;

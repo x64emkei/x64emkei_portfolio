@@ -7,8 +7,6 @@ declare(strict_types=1);
 
 use App\Controllers\HomeController;
 use App\Controllers\JournalController;
-use App\Controllers\TechnoJournalController;
-use App\Controllers\TechnoJournalManageController;
 use App\Controllers\ContactController;
 use App\Controllers\ApiController;
 use App\Controllers\Admin\AuthController;
@@ -53,7 +51,7 @@ $router->get('contact', [HomeController::class, 'contact']);
 $router->post('contact', [ContactController::class, 'submit'], [CsrfMiddleware::class]);
 
 // ==========================================
-// 2. JOURNAL (PERSONAL EDITORIAL BLOG)
+// 2. JOURNAL (UNIFIED EDITORIAL & TECHNICAL BLOG)
 // ==========================================
 $router->get('journal', [JournalController::class, 'index']);
 $router->get('journal/archive', [JournalController::class, 'archive']);
@@ -64,32 +62,14 @@ $router->get('journal/tag/{slug}', [JournalController::class, 'tag']);
 $router->get('journal/{slug}', [JournalController::class, 'show']);
 
 // ==========================================
-// 3. TECHNOJOURNAL INTEGRATED MANAGEMENT (MUST BE BEFORE {slug})
+// 3. LEGACY TECHNOJOURNAL REDIRECTS -> UNIFIED JOURNAL
 // ==========================================
-$router->get('technojournal/manage', [TechnoJournalManageController::class, 'index'], [AuthMiddleware::class]);
-$router->get('technojournal/manage/create', [TechnoJournalManageController::class, 'create'], [AuthMiddleware::class]);
-$router->post('technojournal/manage/store', [TechnoJournalManageController::class, 'store'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('technojournal/manage/edit/{id}', [TechnoJournalManageController::class, 'edit'], [AuthMiddleware::class]);
-$router->post('technojournal/manage/update/{id}', [TechnoJournalManageController::class, 'update'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('technojournal/manage/preview/{id}', [TechnoJournalManageController::class, 'preview'], [AuthMiddleware::class]);
-$router->post('technojournal/manage/publish/{id}', [TechnoJournalManageController::class, 'togglePublish'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/feature/{id}', [TechnoJournalManageController::class, 'toggleFeature'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/delete/{id}', [TechnoJournalManageController::class, 'delete'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->get('technojournal/manage/taxonomies', [TechnoJournalManageController::class, 'taxonomies'], [AuthMiddleware::class]);
-$router->post('technojournal/manage/categories', [TechnoJournalManageController::class, 'storeCategory'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/categories/{id}/delete', [TechnoJournalManageController::class, 'deleteCategory'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/tags', [TechnoJournalManageController::class, 'storeTag'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/tags/{id}/delete', [TechnoJournalManageController::class, 'deleteTag'], [AuthMiddleware::class, CsrfMiddleware::class]);
-$router->post('technojournal/manage/upload', [TechnoJournalManageController::class, 'uploadImage'], [AuthMiddleware::class, CsrfMiddleware::class]);
-
-// ==========================================
-// 4. TECHNOJOURNAL PUBLIC PUBLICATION
-// ==========================================
-$router->get('technojournal', [TechnoJournalController::class, 'index']);
-$router->get('technojournal/archive', [TechnoJournalController::class, 'archive']);
-$router->get('technojournal/category/{slug}', [TechnoJournalController::class, 'category']);
-$router->get('technojournal/tag/{slug}', [TechnoJournalController::class, 'tag']);
-$router->get('technojournal/{slug}', [TechnoJournalController::class, 'show']);
+$router->get('technojournal/manage', [PublishingController::class, 'legacyRedirect'], [AuthMiddleware::class]);
+$router->get('technojournal', [JournalController::class, 'redirectLegacy']);
+$router->get('technojournal/archive', [JournalController::class, 'redirectLegacyArchive']);
+$router->get('technojournal/category/{slug}', [JournalController::class, 'redirectLegacyCategory']);
+$router->get('technojournal/tag/{slug}', [JournalController::class, 'redirectLegacyTag']);
+$router->get('technojournal/{slug}', [JournalController::class, 'redirectLegacyArticle']);
 
 // ==========================================
 // 5. LEGAL, SITEMAP & PUBLIC API

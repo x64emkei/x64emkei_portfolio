@@ -93,8 +93,8 @@ class Notification extends BaseModel
             ':type' => in_array($data['type'] ?? 'announcement', ['publication', 'announcement'], true)
                 ? $data['type']
                 : 'announcement',
-            ':source_publication' => in_array($data['source_publication'] ?? 'manual', ['journal', 'technojournal', 'manual'], true)
-                ? $data['source_publication']
+            ':source_publication' => ($data['source_publication'] ?? 'manual') === 'journal' || ($data['source_publication'] ?? 'manual') === 'technojournal'
+                ? 'journal'
                 : 'manual',
             ':article_id' => !empty($data['article_id']) ? (int)$data['article_id'] : null,
             ':label' => trim((string)($data['label'] ?? 'ANNOUNCEMENT')) ?: 'ANNOUNCEMENT',

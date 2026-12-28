@@ -153,9 +153,7 @@ class Download extends BaseModel
                      :is_featured, :is_published, :display_order, :created_by)";
         $stmt = static::db()->prepare($sql);
         $stmt->execute([
-            ':publication' => in_array($data['publication'] ?? 'journal', [Article::PUB_JOURNAL, Article::PUB_TECHNOJOURNAL], true)
-                ? $data['publication']
-                : Article::PUB_JOURNAL,
+            ':publication' => Article::PUB_JOURNAL,
             ':article_id' => !empty($data['article_id']) ? (int)$data['article_id'] : null,
             ':title' => $title,
             ':slug' => $slug,

@@ -2,11 +2,10 @@
     <div>
         <div class="admin-page-eyebrow">Dashboard</div>
         <h1 class="admin-page-title">Website Overview</h1>
-        <p class="admin-page-subtitle">Manage pages, portfolio content, Journal, TechnoJournal, media assets, and announcements.</p>
+        <p class="admin-page-subtitle">Manage pages, portfolio content, unified Journal, media assets, and announcements.</p>
     </div>
     <div class="admin-page-actions">
-        <a href="<?= e(url('admin/publishing/journal/create')) ?>" class="btn-admin btn-admin-outline">+ Journal Entry</a>
-        <a href="<?= e(url('technojournal/manage/create')) ?>" class="btn-admin btn-admin-primary">+ TechnoJournal Article</a>
+        <a href="<?= e(url('admin/publishing/journal/create')) ?>" class="btn-admin btn-admin-primary">+ New Journal Article</a>
     </div>
 </header>
 
@@ -25,11 +24,6 @@
         <div class="admin-kpi-top"><span class="admin-kpi-label">Journal</span><span class="admin-kpi-arrow">&rarr;</span></div>
         <div class="admin-kpi-value"><?= (int)($stats['journal_published'] ?? 0) ?></div>
         <div class="admin-kpi-meta"><?= (int)($stats['journal_drafts'] ?? 0) ?> drafts &bull; <?= (int)($stats['journal_scheduled'] ?? 0) ?> scheduled</div>
-    </a>
-    <a href="<?= e(url('admin/publishing/technojournal')) ?>" class="admin-kpi-card">
-        <div class="admin-kpi-top"><span class="admin-kpi-label">TechnoJournal</span><span class="admin-kpi-arrow">&rarr;</span></div>
-        <div class="admin-kpi-value"><?= (int)($stats['tj_published'] ?? 0) ?></div>
-        <div class="admin-kpi-meta"><?= (int)($stats['tj_drafts'] ?? 0) ?> drafts &bull; <?= (int)($stats['tj_scheduled'] ?? 0) ?> scheduled</div>
     </a>
     <a href="<?= e(url('admin/notifications')) ?>" class="admin-kpi-card">
         <div class="admin-kpi-top"><span class="admin-kpi-label">Notifications</span><span class="admin-kpi-arrow">&rarr;</span></div>
@@ -53,15 +47,14 @@
             <p class="admin-card-subtitle" style="padding:16px 0;border-top:1px solid var(--admin-border);">No drafts waiting for review.</p>
         <?php else: ?>
             <table class="admin-table admin-table-compact">
-                <thead><tr><th>Title</th><th>Publication</th><th>Action</th></tr></thead>
+                <thead><tr><th>Title</th><th>Category</th><th>Action</th></tr></thead>
                 <tbody>
                     <?php foreach ($draftArticles as $d):
-                        $pub = (string)$d['publication'];
-                        $editUrl = $pub === 'technojournal' ? url('technojournal/manage/edit/' . (int)$d['id']) : url('admin/publishing/journal/edit/' . (int)$d['id']);
+                        $editUrl = url('admin/publishing/journal/edit/' . (int)$d['id']);
                     ?>
                         <tr>
                             <td><strong><?= e($d['title']) ?></strong></td>
-                            <td><?= $pub === 'technojournal' ? 'TechnoJournal' : 'Journal' ?></td>
+                            <td><?= e($d['category_name'] ?? 'Uncategorized') ?></td>
                             <td><a href="<?= e($editUrl) ?>" class="btn-admin btn-admin-outline btn-admin-sm">Edit</a></td>
                         </tr>
                     <?php endforeach; ?>

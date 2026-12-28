@@ -13,7 +13,7 @@ $grouped = $skillsGrouped ?? [];
 
     <?php if (empty($grouped)): ?>
         <div class="console-card empty-state-inline">
-            No skills added yet. Manage skills in the Administration Dashboard under Content Management &rarr; Skills.
+            Skills &amp; competencies will be listed here soon.
         </div>
     <?php else: ?>
         <div class="console-skills-grid <?= $variant === 'compact' ? 'dyn-skills-compact' : '' ?>">

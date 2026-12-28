@@ -24,7 +24,7 @@ $metaTitle = $meta['title'] ?? 'x64emkei | Administration';
                 </div>
                 <div class="admin-auth-brand">x64emkei</div>
                 <p class="admin-auth-copy">
-                    Unified administration for pages, portfolio content, Journal, TechnoJournal, media assets, and publication announcements.
+                    Unified administration for pages, portfolio content, Journal, media assets, and publication announcements.
                 </p>
             </div>
             <div class="admin-auth-specs">

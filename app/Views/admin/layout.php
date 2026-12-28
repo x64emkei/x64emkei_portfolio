@@ -109,9 +109,7 @@ $adminMeta = MetadataService::forAdmin();
                 <ul class="admin-nav">
                     <li><a href="<?= e(url('admin/publishing/journal')) ?>" class="<?= $isRoute('admin/publishing/journal') ? 'active' : '' ?>"><span>Journal</span></a></li>
                     <li><a href="<?= e(url('admin/publishing/downloads')) ?>" class="<?= $isRoute('admin/publishing/downloads') ? 'active' : '' ?>"><span>Journal Downloads</span></a></li>
-                    <li><a href="<?= e(url('admin/publishing/technojournal')) ?>" class="<?= $isRoute('admin/publishing/technojournal') ? 'active' : '' ?>"><span>TechnoJournal</span></a></li>
                     <li><a href="<?= e(url('admin/publishing/taxonomies')) ?>" class="<?= $isRoute('admin/publishing/taxonomies') ? 'active' : '' ?>"><span>Categories &amp; Tags</span></a></li>
-                    <li><a href="<?= e(url('technojournal/manage')) ?>"><span>TechnoJournal Studio &nearr;</span></a></li>
                 </ul>
             </div>
 

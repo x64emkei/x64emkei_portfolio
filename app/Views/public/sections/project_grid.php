@@ -16,7 +16,7 @@ $showFilters = $config['show_filters'] ?? true;
 
     <?php if (empty($items)): ?>
         <div class="console-card empty-state-inline">
-            No published projects yet. Add projects in the Administration Dashboard under Content Management &rarr; Projects.
+            No published projects yet.
         </div>
     <?php else: ?>
         <?php if ($showFilters): ?>

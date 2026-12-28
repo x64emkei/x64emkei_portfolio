@@ -26,5 +26,13 @@ class SecurityHeadersMiddleware
                "connect-src 'self'; " .
                "frame-ancestors 'self';";
         header("Content-Security-Policy: {$csp}");
+
+        $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        if (str_starts_with($reqPath, '/admin') || str_starts_with($reqPath, '/technojournal/manage')) {
+            header('Cache-Control: no-store, no-cache, must-revalidate, private');
+            header('Pragma: no-cache');
+        } else {
+            header('Cache-Control: private, no-cache, must-revalidate');
+        }
     }
 }

@@ -1,20 +1,16 @@
 <?php
-$pub = (string)$publication;
-$isTech = $pub === 'technojournal';
+$pub = 'journal';
 ?>
 <header class="admin-page-header">
     <div>
         <div class="admin-page-eyebrow">Publishing</div>
-        <h1 class="admin-page-title"><?= e($pubLabel) ?></h1>
+        <h1 class="admin-page-title"><?= e($pubLabel ?? 'Journal') ?></h1>
         <p class="admin-page-subtitle">
-            <?= $isTech ? 'Technology publication articles. Shares the same database as TechnoJournal Studio.' : 'Personal editorial blog entries, reflections, and announcements.' ?>
+            Editorial essays, engineering notes, tutorials, and technical articles.
         </p>
     </div>
     <div class="admin-page-actions">
-        <?php if ($isTech): ?>
-            <a href="<?= e(url('technojournal/manage')) ?>" class="btn-admin btn-admin-outline">Open Studio &nearr;</a>
-        <?php endif; ?>
-        <a href="<?= e(url("admin/publishing/{$pub}/create")) ?>" class="btn-admin btn-admin-primary">+ New Article</a>
+        <a href="<?= e(url('admin/publishing/journal/create')) ?>" class="btn-admin btn-admin-primary">+ New Article</a>
     </div>
 </header>
 
@@ -38,7 +34,7 @@ $isTech = $pub === 'technojournal';
             </thead>
             <tbody>
                 <?php foreach ($articles as $art):
-                    $viewUrl = $isTech ? url('technojournal/manage/preview/' . (int)$art['id']) : url('journal/' . $art['slug']);
+                    $viewUrl = url('journal/' . $art['slug']);
                 ?>
                 <tr>
                     <td>
