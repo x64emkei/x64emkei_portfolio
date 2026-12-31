@@ -1,6 +1,16 @@
 <?php
 $hasSearch = trim((string)($search ?? '')) !== '';
 $listArticles = $articles ?? [];
+$editorialSlugs = ['reflections', 'essays', 'experiences', 'announcements', 'notes'];
+$sidebarEditorialCats = [];
+$sidebarTechCats = [];
+foreach (($categories ?? []) as $catItem) {
+    if (in_array((string)($catItem['slug'] ?? ''), $editorialSlugs, true)) {
+        $sidebarEditorialCats[] = $catItem;
+    } else {
+        $sidebarTechCats[] = $catItem;
+    }
+}
 ?>
 <?php if (!$hasSearch && !empty($renderedSectionsHtml)): ?>
     <div class="journal-custom-sections dynamic-sections-stack">
@@ -45,8 +55,27 @@ $listArticles = $articles ?? [];
 
 <div class="journal-grid-layout">
     <section class="journal-feed" aria-label="Latest Journal Entries">
-        <div class="journal-section-label">
-            <?= $hasSearch ? 'Matching Entries' : 'Latest Entries' ?>
+        <div class="journal-feed-toolbar">
+            <div class="journal-feed-heading">
+                <span class="journal-section-title"><?= $hasSearch ? 'Matching Entries' : 'Latest Entries' ?></span>
+                <span class="journal-count-pill"><?= count($listArticles) ?></span>
+            </div>
+            <?php if (!empty($listArticles)): ?>
+            <div class="journal-view-switcher" role="group" aria-label="Article display layout">
+                <button type="button" class="journal-view-btn active" data-journal-view="list" aria-pressed="true" title="Editorial list view">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="10" y2="12"/></svg>
+                    <span>List</span>
+                </button>
+                <button type="button" class="journal-view-btn" data-journal-view="grid" aria-pressed="false" title="Card grid view">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>
+                    <span>Grid</span>
+                </button>
+                <button type="button" class="journal-view-btn" data-journal-view="compact" aria-pressed="false" title="Compact index view">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="2" y1="6.5" x2="14" y2="6.5"/><line x1="2" y1="9.5" x2="14" y2="9.5"/><line x1="2" y1="12.5" x2="14" y2="12.5"/></svg>
+                    <span>Compact</span>
+                </button>
+            </div>
+            <?php endif; ?>
         </div>
 
         <?php if (empty($listArticles)): ?>
@@ -55,7 +84,7 @@ $listArticles = $articles ?? [];
                 <p><?= $hasSearch ? 'Try another search term or browse categories.' : 'Personal reflections, essays, and editorial entries published here will appear in this reading feed.' ?></p>
             </div>
         <?php else: ?>
-            <div class="journal-article-list">
+            <div class="journal-article-list" data-journal-feed data-view="list">
                 <?php foreach ($listArticles as $art):
                     $img = trim((string)($art['featured_image'] ?? ''));
                     $date = !empty($art['published_at']) ? date('F j, Y', strtotime((string)$art['published_at'])) : '';
@@ -82,6 +111,9 @@ $listArticles = $articles ?? [];
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
+                        <div class="journal-entry-footer">
+                            <a href="<?= e(url('journal/' . $art['slug'])) ?>" class="journal-read-link">Read entry &rarr;</a>
+                        </div>
                     </div>
                     <?php if ($img !== ''): ?>
                         <a href="<?= e(url('journal/' . $art['slug'])) ?>" class="journal-entry-thumb">
@@ -108,17 +140,48 @@ $listArticles = $articles ?? [];
 
     <aside class="journal-sidebar" aria-label="Journal Index">
         <div class="journal-aside-block">
-            <h3 class="journal-aside-title">Categories</h3>
-            <ul class="journal-aside-list">
-                <?php foreach (($categories ?? []) as $cat): ?>
-                    <li>
-                        <a href="<?= e(url('journal/category/' . $cat['slug'])) ?>">
-                            <span><?= e($cat['name']) ?></span>
-                            <span class="count"><?= (int)($cat['article_count'] ?? 0) ?></span>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
+            <h3 class="journal-aside-title">Topics</h3>
+            <?php if (!empty($sidebarEditorialCats)):
+                $editorialTotal = array_sum(array_map(static fn($c) => (int)($c['article_count'] ?? 0), $sidebarEditorialCats));
+            ?>
+            <details class="journal-cat-group" open>
+                <summary class="journal-cat-summary">
+                    <span>Personal &amp; Editorial</span>
+                    <span class="journal-cat-summary-meta"><?= $editorialTotal ?></span>
+                </summary>
+                <ul class="journal-aside-list">
+                    <?php foreach ($sidebarEditorialCats as $cat): ?>
+                        <li>
+                            <a href="<?= e(url('journal/category/' . $cat['slug'])) ?>">
+                                <span><?= e($cat['name']) ?></span>
+                                <span class="count"><?= (int)($cat['article_count'] ?? 0) ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
+            <?php endif; ?>
+
+            <?php if (!empty($sidebarTechCats)):
+                $techTotal = array_sum(array_map(static fn($c) => (int)($c['article_count'] ?? 0), $sidebarTechCats));
+            ?>
+            <details class="journal-cat-group" open>
+                <summary class="journal-cat-summary">
+                    <span>Technology &amp; Systems</span>
+                    <span class="journal-cat-summary-meta"><?= $techTotal ?></span>
+                </summary>
+                <ul class="journal-aside-list">
+                    <?php foreach ($sidebarTechCats as $cat): ?>
+                        <li>
+                            <a href="<?= e(url('journal/category/' . $cat['slug'])) ?>">
+                                <span><?= e($cat['name']) ?></span>
+                                <span class="count"><?= (int)($cat['article_count'] ?? 0) ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
+            <?php endif; ?>
         </div>
 
         <?php if (!empty($tags)): ?>

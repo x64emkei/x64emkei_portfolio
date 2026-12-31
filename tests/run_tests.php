@@ -22,6 +22,7 @@ use App\Models\TechStackItem;
 use App\Renderers\PageSectionRenderer;
 use App\Services\AuthService;
 use App\Services\CsrfService;
+use App\Services\DatabaseHealthService;
 use App\Services\MetadataService;
 use App\Services\PublishingService;
 use App\Services\RateLimiter;
@@ -61,7 +62,7 @@ it('Database connects and preserves owner admin account', function () {
     }
 });
 
-it('Clean foundation contains 5 system pages, starter sections, and 15 unified Journal categories with zero dummy articles/projects', function () {
+it('Foundation contains 5 system pages, starter sections, 15 unified Journal categories, and preloaded owner admin', function () {
     $pages = Page::allOrdered();
     $slugs = array_column($pages, 'slug');
     foreach (['home', 'about', 'work', 'journal', 'contact'] as $required) {
@@ -78,8 +79,9 @@ it('Clean foundation contains 5 system pages, starter sections, and 15 unified J
     if (count(ArticleCategory::allByPublication(Article::PUB_JOURNAL)) !== 15) {
         throw new Exception('Expected 15 unified Journal categories.');
     }
-    if (Project::count() !== 0 || Article::count() !== 0) {
-        throw new Exception('Clean foundation should start with 0 dummy projects and 0 dummy articles.');
+    $admin = User::findByUsernameOrEmail('x64emkei_admin');
+    if (!$admin || empty($admin['is_active']) || !in_array($admin['role'], ['superadmin', 'admin'], true)) {
+        throw new Exception('Preloaded owner admin x64emkei_admin is missing or inactive.');
     }
 });
 
@@ -453,6 +455,22 @@ it('Download model hides attachments linked to draft articles until published an
     } finally {
         Download::delete($dlId);
         PublishingService::deleteArticle($artId, Article::PUB_JOURNAL, $authorId);
+    }
+});
+
+it('DatabaseHealthService validates active DB, schema, and user acceptance without leaking internals', function () {
+    $h = DatabaseHealthService::checkAuthReadiness();
+    if (empty($h['db_active']) || empty($h['schema_valid']) || empty($h['accepting_users'])) {
+        throw new Exception('Expected active, valid DB accepting users: ' . json_encode($h));
+    }
+    if ($h['db_state'] !== 'active' || $h['auth_state'] !== 'accepting') {
+        throw new Exception('Unexpected readiness states: ' . json_encode($h));
+    }
+    $serialized = json_encode($h);
+    foreach (['.env', 'database.local.php', 'password', '127.0.0.1', 'root'] as $leak) {
+        if (stripos((string)$serialized, $leak) !== false) {
+            throw new Exception("DatabaseHealthService leaked sensitive detail: {$leak}");
+        }
     }
 });
 

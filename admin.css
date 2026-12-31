@@ -6,32 +6,32 @@
    ========================================================================== */
 
 :root {
-    --admin-bg-app: #141313;
-    --admin-bg: #191818;
-    --admin-surface: #141313;
-    --admin-card: #201f1f;
-    --admin-card-hover: #272525;
-    --admin-inset: #131212;
+    --admin-bg-app: #08090c;
+    --admin-bg: #0f1116;
+    --admin-surface: #08090c;
+    --admin-card: #181b23;
+    --admin-card-hover: #222733;
+    --admin-inset: #06070a;
 
-    --admin-border: #363434;
-    --admin-border-strong: #524f4e;
-    --admin-border-accent: #dc1835;
-    --admin-grid-line: rgba(247, 245, 244, 0.04);
-    --admin-grid-major: rgba(220, 24, 53, 0.075);
+    --admin-border: #262c38;
+    --admin-border-strong: #414b5e;
+    --admin-border-accent: #c8102e;
+    --admin-grid-line: rgba(148, 163, 184, 0.055);
+    --admin-grid-major: rgba(225, 29, 56, 0.11);
 
-    --admin-text: #f7f5f4;
-    --admin-text-secondary: #cdc8c5;
-    --admin-text-muted: #938e8b;
+    --admin-text: #f8fafc;
+    --admin-text-secondary: #d4dce8;
+    --admin-text-muted: #9aa6ba;
 
-    --admin-primary: #dc1835;
-    --admin-primary-hover: #ff2e4c;
-    --admin-cyan: #ff6a24;
-    --admin-orange: #ff6a24;
-    --admin-orange-bright: #ff9a32;
-    --admin-magenta: #ff3355;
-    --admin-green: #22c55e;
-    --admin-amber: #f59e0b;
-    --admin-violet: #a855f7;
+    --admin-primary: #c8102e;
+    --admin-primary-hover: #e11d38;
+    --admin-cyan: #ff8a4c;
+    --admin-orange: #ff8a4c;
+    --admin-orange-bright: #ffa36b;
+    --admin-magenta: #ff546e;
+    --admin-green: #34d399;
+    --admin-amber: #fbbf24;
+    --admin-violet: #c084fc;
 
     --admin-sidebar-w: 240px;
     --admin-header-h: 56px;
@@ -40,9 +40,9 @@
     --admin-font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
     --admin-font-mono: 'JetBrains Mono', monospace;
 
-    --admin-shadow: 4px 4px 0 #000000;
-    --admin-shadow-sm: 3px 3px 0 #000000;
-    --admin-shadow-accent: 5px 5px 0 #dc1835;
+    --admin-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+    --admin-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --admin-shadow-accent: 0 4px 14px rgba(200, 16, 46, 0.25);
 }
 
 /* ==========================================================================
@@ -67,9 +67,9 @@ body.admin-body {
     background-attachment: fixed;
     color: var(--admin-text);
     font-family: var(--admin-font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    letter-spacing: -0.01em;
+    font-size: 0.96875rem;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
 }
 

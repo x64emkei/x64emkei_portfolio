@@ -6,6 +6,12 @@ namespace App\Controllers;
 use App\Models\Project;
 use App\Models\HardwareNode;
 use App\Models\Notification;
+use App\Models\Article;
+use App\Models\Profile;
+use App\Models\Setting;
+use App\Services\AuthService;
+use App\Services\MarkdownRenderer;
+use App\Services\NewsletterEditionService;
 
 class ApiController
 {
@@ -70,20 +76,57 @@ class ApiController
         json_response(['status' => 'success', 'count' => count($data), 'data' => $data]);
     }
 
-    public function health(): void
+    public function journalNewsletter(string $slug): void
     {
-        $dbStatus = 'disconnected';
-        try {
-            $pdo = \Database\Database::getConnection();
-            $pdo->query('SELECT 1');
-            $dbStatus = 'connected';
-        } catch (\Throwable) {
-            $dbStatus = 'unreachable';
+        $isAdmin = AuthService::check();
+        $article = Article::findBySlugAndPublication(Article::PUB_JOURNAL, $slug, $isAdmin);
+        if (!$article) {
+            json_response(['status' => 'error', 'message' => 'Journal article not found.'], 404);
         }
 
-        $healthy = ($dbStatus === 'connected');
+        $isPreview = ($article['status'] ?? '') !== 'published'
+            || ($article['visibility'] ?? 'public') !== 'public'
+            || (!empty($article['published_at']) && strtotime((string)$article['published_at']) > time());
+
+        if ($isPreview && !$isAdmin) {
+            json_response(['status' => 'error', 'message' => 'Journal article not found.'], 404);
+        }
+
+        $settings = [];
+        $profile = [];
+        try { $settings = Setting::getAll(); } catch (\Throwable) {}
+        try { $profile = Profile::get() ?: []; } catch (\Throwable) {}
+
+        $articleHtml = MarkdownRenderer::render((string)($article['content'] ?? ''));
+        $format = strtolower(trim((string)($_GET['format'] ?? 'html')));
+
+        if ($format === 'json') {
+            json_response(NewsletterEditionService::buildJsonPayload($article, $articleHtml, $settings, $profile));
+        }
+
+        $download = isset($_GET['download']) && (string)$_GET['download'] === '1';
+        $autoPrint = !$download && isset($_GET['print']) && (string)$_GET['print'] === '1';
+        $html = NewsletterEditionService::renderHtml($article, $articleHtml, $settings, $profile, $autoPrint);
+
+        $safeSlug = preg_replace('/[^a-z0-9\-]+/i', '-', (string)$article['slug']) ?: 'article';
+        header('Content-Type: text/html; charset=UTF-8');
+        header('X-Robots-Tag: noindex, noarchive');
+        if ($download) {
+            header('Content-Disposition: attachment; filename="x64emkei-journal-' . $safeSlug . '-edition.html"');
+        }
+        echo $html;
+        exit;
+    }
+
+    public function health(): void
+    {
+        $readiness = \App\Services\DatabaseHealthService::checkAuthReadiness();
+        $healthy = $readiness['db_active'] && $readiness['schema_valid'];
+
         json_response([
             'status' => $healthy ? 'healthy' : 'degraded',
+            'database' => $readiness['db_state'],
+            'accepting_users' => $readiness['accepting_users'],
             'timestamp' => date('c'),
         ], $healthy ? 200 : 503);
     }

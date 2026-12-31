@@ -197,7 +197,12 @@ class JournalController
 
         $related = [];
         try {
-            $related = Article::getRelated(Article::PUB_JOURNAL, (int)$article['id'], !empty($article['category_id']) ? (int)$article['category_id'] : null, 3);
+            $related = Article::getRelated(Article::PUB_JOURNAL, (int)$article['id'], !empty($article['category_id']) ? (int)$article['category_id'] : null, 4);
+            if (empty($related)) {
+                $recentFallback = Article::getPublishedByPublication(Article::PUB_JOURNAL, 5, 0);
+                $related = array_values(array_filter($recentFallback, static fn(array $r): bool => (int)($r['id'] ?? 0) !== (int)$article['id']));
+                $related = array_slice($related, 0, 4);
+            }
         } catch (\Throwable) {
             $related = [];
         }

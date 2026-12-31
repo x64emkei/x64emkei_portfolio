@@ -1,0 +1,440 @@
+/* ==========================================================================
+   x64emkei // DEDICATED MOBILE LAYOUT SYSTEM (<= 1023px / <= 768px)
+   App-shell mobile experience preserving the deep slate, crimson, and
+   technical orange drafting-grid identity with WCAG 2.2 AA touch targets.
+   ========================================================================== */
+
+/* Hidden on Desktop by default */
+.mobile-bottom-nav {
+    display: none;
+}
+
+/* ==========================================================================
+   TABLET & COMPACT LAPTOP REFINEMENTS (<= 1023px)
+   ========================================================================== */
+@media (max-width: 1023px) {
+    :root {
+        --mobile-topbar-h: 54px;
+        --mobile-tabbar-h: 64px;
+    }
+
+    body.public-body,
+    body.journal-body {
+        overflow-x: clip;
+        -webkit-tap-highlight-color: rgba(200, 16, 46, 0.2);
+    }
+
+    /* Frosted Sticky Top Bar */
+    .top-utility-bar,
+    .ed-top-bar {
+        background: rgba(8, 9, 12, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border, #2c3140);
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body.light-theme .top-utility-bar,
+    body.light-theme .ed-top-bar {
+        background: rgba(226, 230, 238, 0.94);
+    }
+
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .view-wrapper {
+        max-width: 100%;
+        padding: 18px 18px 40px;
+    }
+}
+
+/* ==========================================================================
+   DEDICATED MOBILE APP-SHELL LAYOUT (<= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. Reserve vertical clearance for fixed Bottom Tab Bar + iOS safe area */
+    body.public-body,
+    body.journal-body {
+        padding-bottom: calc(var(--mobile-tabbar-h, 64px) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* 2. Dedicated Mobile Bottom Tab Bar (5 Locked Primary Categories) */
+    .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 80;
+        height: calc(var(--mobile-tabbar-h, 64px) + env(safe-area-inset-bottom, 0px));
+        padding: 0 4px env(safe-area-inset-bottom, 0px);
+        background: rgba(8, 9, 12, 0.96);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border-strong, #464e62);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    body.light-theme .mobile-bottom-nav {
+        background: rgba(242, 244, 248, 0.96);
+        border-top-color: rgba(15, 23, 42, 0.16);
+        box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .mobile-tab-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 56px;
+        padding: 6px 2px;
+        color: var(--text-muted, #9ba3b4);
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .mobile-tab-indicator {
+        position: absolute;
+        top: 0;
+        left: 22%;
+        right: 22%;
+        height: 2.5px;
+        background: transparent;
+        border-radius: 0 0 2px 2px;
+        transition: background-color 0.15s ease;
+    }
+
+    .mobile-tab-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        stroke-width: 1.9;
+    }
+
+    .mobile-tab-label {
+        line-height: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .mobile-tab-item:active {
+        background: rgba(200, 16, 46, 0.08);
+    }
+
+    .mobile-tab-item.active {
+        color: var(--text-primary, #f4f6fa);
+    }
+
+    .mobile-tab-item.active .mobile-tab-icon {
+        color: var(--crimson-text, #ff546e);
+    }
+
+    .mobile-tab-item.active .mobile-tab-indicator {
+        background: var(--crimson, #c8102e);
+    }
+
+    body.light-theme .mobile-tab-item.active .mobile-tab-icon {
+        color: var(--crimson, #b50f29);
+    }
+
+    /* 3. Streamlined Mobile Top Bar (No redundant hamburger/drawer — Bottom Tab Bar handles navigation) */
+    .utility-menu-toggle,
+    .sidebar,
+    .sidebar-backdrop {
+        display: none !important;
+    }
+
+    .utility-bar-inner {
+        height: var(--mobile-topbar-h, 54px);
+        padding: 0 14px;
+        justify-content: space-between;
+    }
+
+    .notif-trigger-btn,
+    .utility-theme-btn {
+        min-width: 42px;
+        min-height: 42px;
+    }
+
+    /* On Journal mobile, move primary 5-category nav into bottom tab bar
+       so the sticky top header stays ultra-slim and reading-first */
+    .journal-body .ed-primary-nav {
+        display: none;
+    }
+
+    .journal-body .ed-top-inner {
+        height: var(--mobile-topbar-h, 54px);
+        min-height: var(--mobile-topbar-h, 54px);
+        padding: 0 14px;
+        flex-wrap: nowrap;
+    }
+
+    .journal-body .ed-brand {
+        padding: 0;
+    }
+
+    .journal-body .ed-top-actions {
+        padding: 0;
+    }
+
+    /* 5. Mobile Bottom-Sheet Notifications Panel */
+    .notif-panel,
+    .notifications-panel {
+        position: fixed !important;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 76vh !important;
+        border-radius: 12px 12px 0 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-bottom: 0 !important;
+        border-top: 3px solid var(--crimson, #c8102e) !important;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 120 !important;
+        box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    /* Floating Contact Button positioned cleanly above Mobile Bottom Tab Bar */
+    .floating-contact-btn {
+        right: 14px;
+        bottom: calc(var(--mobile-tabbar-h, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
+        padding: 10px 14px;
+        min-height: 44px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+    }
+
+    /* 6. Main Portfolio Page Container & Typography */
+    .view-wrapper {
+        padding: 16px 14px 32px;
+        min-height: auto;
+    }
+
+    .page-container {
+        width: 100%;
+    }
+
+    .console-page-header {
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+    }
+
+    .console-page-title {
+        font-size: clamp(1.65rem, 7vw, 2.15rem);
+        line-height: 1.15;
+    }
+
+    .console-page-desc {
+        font-size: 0.94rem;
+        line-height: 1.6;
+    }
+
+    .dynamic-sections-stack {
+        gap: 24px;
+    }
+
+    /* 7. Mobile Hero & Action Buttons */
+    .dyn-hero-section {
+        padding: 20px 16px !important;
+    }
+
+    .dyn-hero-grid {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+
+    .dyn-hero-media {
+        order: -1;
+        max-width: 210px !important;
+        margin: 0 auto !important;
+    }
+
+    .dyn-hero-title {
+        font-size: clamp(1.85rem, 8vw, 2.5rem) !important;
+        line-height: 1.1 !important;
+    }
+
+    .dyn-hero-actions,
+    .hero-actions {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 10px !important;
+        width: 100%;
+    }
+
+    .dyn-hero-actions .btn,
+    .hero-actions .btn {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+    }
+
+    /* 8. Mobile Cards, Grids, Stats & Forms */
+    .console-card,
+    .dyn-section-card,
+    .bento-card {
+        padding: 18px 16px !important;
+    }
+
+    .dyn-stats-grid,
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    .dyn-projects-grid,
+    .dyn-articles-grid,
+    .dyn-gallery-2,
+    .dyn-gallery-3,
+    .dyn-tech-grid,
+    .dyn-contact-grid,
+    .dyn-split-grid,
+    .project-detail-layout {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    /* Touch-friendly filter pills (horizontal swipe strip) */
+    .dyn-filter-tabs,
+    .portfolio-filter-group {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 8px;
+        padding-bottom: 4px;
+    }
+
+    .dyn-filter-tabs::-webkit-scrollbar,
+    .portfolio-filter-group::-webkit-scrollbar {
+        display: none;
+    }
+
+    .dyn-filter-tabs button,
+    .portfolio-filter-group .filter-btn {
+        flex: 0 0 auto;
+        min-height: 40px;
+        white-space: nowrap;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form inputs */
+    input[type="text"],
+    input[type="email"],
+    input[type="search"],
+    input[type="url"],
+    input[type="password"],
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    .dyn-contact-form button[type="submit"],
+    .contact-form button[type="submit"] {
+        width: 100%;
+        min-height: 46px;
+    }
+
+    /* 9. Mobile Compact Footer (2-column link grid) */
+    .site-footer {
+        padding: 28px 14px 24px;
+    }
+
+    .footer-inner {
+        padding: 0;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 22px 16px !important;
+    }
+
+    .footer-col-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-links a {
+        display: inline-block;
+        padding: 4px 0;
+    }
+
+    .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 16px;
+    }
+
+    /* 10. Mobile Journal Refinements */
+    .journal-container {
+        padding: 0 14px;
+    }
+
+    .journal-masthead {
+        padding: 16px 0 0;
+    }
+
+    .journal-masthead-top {
+        margin-bottom: 10px;
+    }
+
+    .journal-masthead-brand {
+        padding-bottom: 14px;
+    }
+
+    .journal-wordmark {
+        font-size: clamp(1.85rem, 8vw, 2.4rem);
+    }
+
+    .journal-featured {
+        padding: 18px 16px;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .journal-main {
+        padding: 22px 0 36px;
+    }
+
+    .journal-article-reader {
+        max-width: 100%;
+    }
+
+    .journal-reader-prose {
+        font-size: 1rem;
+        line-height: 1.75;
+    }
+}
+
+/* Ultra-Compact Phones (<= 380px) */
+@media (max-width: 380px) {
+    .dyn-stats-grid,
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .mobile-tab-label {
+        font-size: 0.62rem;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr !important;
+    }
+}

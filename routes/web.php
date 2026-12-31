@@ -85,14 +85,13 @@ $router->get('api/projects', [ApiController::class, 'projects']);
 $router->get('api/project/{slug}', [ApiController::class, 'project']);
 $router->get('api/hardware/{id}', [ApiController::class, 'hardware']);
 $router->get('api/notifications', [ApiController::class, 'notifications']);
+$router->get('api/journal/{slug}/newsletter', [ApiController::class, 'journalNewsletter']);
 
 // ==========================================
-// 6. OWNER AUTHENTICATION (NO PUBLIC REGISTRATION)
+// 6. OWNER AUTHENTICATION (NO PUBLIC REGISTRATION OR WEB SETUP)
 // ==========================================
 $router->get('admin/login', [AuthController::class, 'login']);
 $router->post('admin/login', [AuthController::class, 'authenticate'], [CsrfMiddleware::class]);
-$router->get('admin/setup', [AuthController::class, 'setup']);
-$router->post('admin/setup', [AuthController::class, 'createFirstAdmin'], [CsrfMiddleware::class]);
 $router->post('admin/logout', [AuthController::class, 'logout'], [CsrfMiddleware::class]);
 
 // ==========================================

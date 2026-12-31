@@ -21,10 +21,21 @@
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
 
+    const bootKey = loader.getAttribute('data-boot-key') || 'x64emkei_booted';
+    const bootVariant = loader.getAttribute('data-boot-variant') || 'portfolio';
+
     let alreadyBooted = false;
     try {
-        alreadyBooted = sessionStorage.getItem('x64emkei_booted') === '1';
+        alreadyBooted = sessionStorage.getItem(bootKey) === '1';
     } catch (_) {}
+
+    if (alreadyBooted) {
+        loader.classList.add('is-hidden');
+        loader.setAttribute('aria-hidden', 'true');
+        loader.style.display = 'none';
+        loader.hidden = true;
+        return;
+    }
 
     const maxWaitMs = prefersReducedMotion ? 1200 : 6500;
     let dismissed = false;
@@ -33,9 +44,13 @@
     const dismissLoader = (immediate = false) => {
         if (dismissed) return;
         dismissed = true;
+        try {
+            sessionStorage.setItem(bootKey, '1');
+        } catch (_) {}
         loader.classList.add('is-hidden');
         loader.setAttribute('aria-hidden', 'true');
         if (immediate) {
+            loader.style.display = 'none';
             loader.hidden = true;
             return;
         }
@@ -43,10 +58,11 @@
         const finalize = () => {
             if (finalized) return;
             finalized = true;
+            loader.style.display = 'none';
             loader.hidden = true;
         };
         loader.addEventListener('transitionend', finalize, { once: true });
-        window.setTimeout(finalize, prefersReducedMotion ? 160 : 380);
+        window.setTimeout(finalize, prefersReducedMotion ? 160 : 480);
     };
 
     const computeTargetDuration = (elapsed) => {
@@ -54,7 +70,6 @@
 
         let actualLoadMs = elapsed;
         let uncachedCount = 0;
-        let cachedCount = 0;
 
         try {
             if (typeof performance !== 'undefined' && performance.getEntriesByType) {
@@ -66,33 +81,24 @@
                 }
                 const resources = performance.getEntriesByType('resource') || [];
                 resources.forEach((r) => {
-                    if (typeof r.transferSize === 'number') {
-                        if (r.transferSize > 0) {
-                            uncachedCount++;
-                        } else if (typeof r.encodedBodySize === 'number' && r.encodedBodySize > 0) {
-                            cachedCount++;
-                        }
+                    if (typeof r.transferSize === 'number' && r.transferSize > 0) {
+                        uncachedCount++;
                     }
                 });
             }
         } catch (_) {}
 
-        const isWarmCached = alreadyBooted && (cachedCount >= uncachedCount || uncachedCount <= 2);
-        let targetDurationMs;
-
-        if (isWarmCached) {
-            const jitter = Math.floor(Math.random() * 140);
-            const raw = 1000 + Math.round(actualLoadMs * 0.35) + Math.min(420, uncachedCount * 35) + jitter;
-            targetDurationMs = Math.max(1050, Math.min(1900, raw));
-        } else {
-            const jitter = Math.floor(Math.random() * 180);
-            const raw = 1600 + Math.round(actualLoadMs * 0.45) + Math.min(560, uncachedCount * 40) + jitter;
-            targetDurationMs = Math.max(1650, Math.min(3000, raw));
-        }
+        const jitter = Math.floor(Math.random() * 180);
+        const isJournal = bootVariant === 'journal';
+        const baseMs = isJournal ? 1150 : 1600;
+        const minMs = isJournal ? 1150 : 1650;
+        const maxMs = isJournal ? 2100 : 3000;
+        const raw = baseMs + Math.round(actualLoadMs * 0.4) + Math.min(480, uncachedCount * 35) + jitter;
+        const targetDurationMs = Math.max(minMs, Math.min(maxMs, raw));
 
         try {
-            sessionStorage.setItem('x64emkei_booted', '1');
-            sessionStorage.setItem('x64emkei_last_boot_ms', String(targetDurationMs));
+            sessionStorage.setItem(bootKey, '1');
+            sessionStorage.setItem(bootKey + '_last_ms', String(targetDurationMs));
         } catch (_) {}
 
         return targetDurationMs;
@@ -350,5 +356,282 @@ document.addEventListener('DOMContentLoaded', () => {
             birthdayPoke.disabled = true;
             birthdayPoke.textContent = 'Sent';
         }, { once: true });
+    }
+
+    // 6. Journal Focused Category & Archive Dropdowns
+    const journalDropTriggers = Array.from(document.querySelectorAll('[data-journal-dropdown]'));
+    const closeJournalDropdowns = (exceptId = null) => {
+        journalDropTriggers.forEach((btn) => {
+            const targetId = btn.getAttribute('aria-controls');
+            if (!targetId || targetId === exceptId) return;
+            const panel = document.getElementById(targetId);
+            if (panel) panel.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+        });
+    };
+
+    if (journalDropTriggers.length > 0) {
+        journalDropTriggers.forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const targetId = btn.getAttribute('aria-controls');
+                const panel = targetId ? document.getElementById(targetId) : null;
+                if (!panel) return;
+                const willOpen = panel.hidden;
+                closeJournalDropdowns(willOpen ? targetId : null);
+                panel.hidden = !willOpen;
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.journal-dropdown')) {
+                closeJournalDropdowns();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeJournalDropdowns();
+            }
+        });
+    }
+
+    // 7. Journal Multi-Mode Feed Display Organization (List / Grid / Compact)
+    const journalFeeds = Array.from(document.querySelectorAll('[data-journal-feed]'));
+    const journalViewBtns = Array.from(document.querySelectorAll('[data-journal-view]'));
+    const JOURNAL_VIEW_KEY = 'x64emkei_journal_view';
+    const ALLOWED_VIEWS = ['list', 'grid', 'compact'];
+
+    if (journalFeeds.length > 0 && journalViewBtns.length > 0) {
+        const applyJournalView = (mode, persist = true) => {
+            const safeMode = ALLOWED_VIEWS.includes(mode) ? mode : 'list';
+            journalFeeds.forEach((feed) => {
+                feed.setAttribute('data-view', safeMode);
+            });
+            journalViewBtns.forEach((btn) => {
+                const isActive = btn.getAttribute('data-journal-view') === safeMode;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+            if (persist) {
+                try {
+                    localStorage.setItem(JOURNAL_VIEW_KEY, safeMode);
+                } catch (_) { /* ignore storage errors */ }
+            }
+        };
+
+        let savedView = 'list';
+        try {
+            const stored = localStorage.getItem(JOURNAL_VIEW_KEY);
+            if (stored && ALLOWED_VIEWS.includes(stored)) {
+                savedView = stored;
+            }
+        } catch (_) { /* ignore storage errors */ }
+        applyJournalView(savedView, false);
+
+        journalViewBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                applyJournalView(btn.getAttribute('data-journal-view') || 'list', true);
+            });
+        });
+    }
+
+    // 8. Journal Web Browser Notifications (Native Notifications API for Article Updates)
+    const browserNotifBtns = Array.from(document.querySelectorAll('[data-journal-browser-notif]'));
+    const browserNotifStatusEls = Array.from(document.querySelectorAll('[data-journal-notif-status]'));
+    const BROWSER_NOTIF_OPTIN_KEY = 'x64emkei_journal_browser_notif';
+    const BROWSER_NOTIF_SEEN_KEY = 'x64emkei_journal_seen_browser_notifs';
+
+    if (browserNotifBtns.length > 0) {
+        const supportsBrowserNotif = typeof window !== 'undefined' && 'Notification' in window;
+
+        const getOptIn = () => {
+            try { return localStorage.getItem(BROWSER_NOTIF_OPTIN_KEY) === '1'; } catch (_) { return false; }
+        };
+        const setOptIn = (enabled) => {
+            try { localStorage.setItem(BROWSER_NOTIF_OPTIN_KEY, enabled ? '1' : '0'); } catch (_) {}
+        };
+        const getSeenIds = () => {
+            try {
+                const raw = localStorage.getItem(BROWSER_NOTIF_SEEN_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) { return []; }
+        };
+        const saveSeenIds = (ids) => {
+            try { localStorage.setItem(BROWSER_NOTIF_SEEN_KEY, JSON.stringify(ids.slice(-50))); } catch (_) {}
+        };
+
+        const setStatusText = (msg) => {
+            browserNotifStatusEls.forEach((el) => { el.textContent = msg; });
+        };
+
+        const updateBrowserNotifUI = () => {
+            if (!supportsBrowserNotif) {
+                browserNotifBtns.forEach((btn) => {
+                    btn.disabled = true;
+                    btn.classList.remove('is-enabled');
+                    btn.setAttribute('aria-pressed', 'false');
+                    const lbl = btn.querySelector('[data-journal-notif-label]');
+                    if (lbl) lbl.textContent = 'Alerts Unsupported';
+                });
+                setStatusText('Browser notifications are not supported in this browser.');
+                return;
+            }
+
+            const perm = Notification.permission;
+            const active = perm === 'granted' && getOptIn();
+
+            browserNotifBtns.forEach((btn) => {
+                btn.disabled = (perm === 'denied');
+                btn.classList.toggle('is-enabled', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                const lbl = btn.querySelector('[data-journal-notif-label]');
+                if (lbl) {
+                    if (perm === 'denied') {
+                        lbl.textContent = 'Alerts Blocked';
+                    } else if (active) {
+                        lbl.textContent = 'Alerts Active';
+                    } else {
+                        lbl.textContent = btn.classList.contains('journal-alert-btn-full')
+                            ? 'Enable Article Alerts'
+                            : 'Article Alerts';
+                    }
+                }
+            });
+
+            if (perm === 'denied') {
+                setStatusText('Notifications are blocked in your browser site settings.');
+            } else if (active) {
+                setStatusText('Active — you will be alerted when new articles are published.');
+            } else {
+                setStatusText('');
+            }
+        };
+
+        const pollJournalNotifications = async (seedOnly = false) => {
+            if (!supportsBrowserNotif || Notification.permission !== 'granted' || !getOptIn()) return;
+            try {
+                const res = await fetch('/api/notifications', { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const payload = await res.json();
+                const items = Array.isArray(payload.data) ? payload.data : [];
+                const articleItems = items.filter((item) => (
+                    item.source_publication === 'journal' || item.type === 'publication'
+                ));
+
+                const seen = new Set(getSeenIds());
+                if (seedOnly && seen.size === 0) {
+                    articleItems.forEach((item) => seen.add(String(item.id) + ':' + String(item.updated_at || '')));
+                    saveSeenIds(Array.from(seen));
+                    return;
+                }
+
+                const fresh = articleItems.filter((item) => !seen.has(String(item.id) + ':' + String(item.updated_at || '')));
+                fresh.slice(0, 2).forEach((item) => {
+                    const key = String(item.id) + ':' + String(item.updated_at || '');
+                    seen.add(key);
+                    const n = new Notification('x64emkei Journal: ' + (item.title || 'New Article'), {
+                        body: item.message || 'A new article has been published on x64emkei Journal.',
+                        tag: 'x64emkei-journal-' + item.id,
+                    });
+                    n.onclick = () => {
+                        window.focus();
+                        if (item.link_url) {
+                            window.location.href = item.link_url;
+                        }
+                        n.close();
+                    };
+                });
+                if (fresh.length > 0) {
+                    saveSeenIds(Array.from(seen));
+                }
+            } catch (_) { /* ignore transient network errors */ }
+        };
+
+        browserNotifBtns.forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!supportsBrowserNotif) return;
+
+                if (Notification.permission === 'granted' && getOptIn()) {
+                    setOptIn(false);
+                    updateBrowserNotifUI();
+                    setStatusText('Browser article alerts paused.');
+                    return;
+                }
+
+                let perm = Notification.permission;
+                if (perm === 'default') {
+                    try {
+                        perm = await Notification.requestPermission();
+                    } catch (_) {
+                        perm = 'denied';
+                    }
+                }
+
+                if (perm === 'granted') {
+                    setOptIn(true);
+                    updateBrowserNotifUI();
+                    try {
+                        const welcome = new Notification('x64emkei | Journal Alerts Enabled', {
+                            body: 'You will receive browser alerts whenever new Journal articles are published.',
+                            tag: 'x64emkei-journal-welcome',
+                        });
+                        welcome.onclick = () => { window.focus(); welcome.close(); };
+                    } catch (_) {}
+                    pollJournalNotifications(true);
+                } else {
+                    setOptIn(false);
+                    updateBrowserNotifUI();
+                }
+            });
+        });
+
+        updateBrowserNotifUI();
+        if (supportsBrowserNotif && Notification.permission === 'granted' && getOptIn()) {
+            pollJournalNotifications(false);
+            window.setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    pollJournalNotifications(false);
+                }
+            }, 300000);
+        }
+    }
+
+    // 9. Journal Article Section Outline (2-Column Rail Table of Contents)
+    const articleProse = document.querySelector('[data-article-prose]');
+    const tocWrap = document.querySelector('[data-article-toc-wrap]');
+    const tocList = document.querySelector('[data-article-toc]');
+    if (articleProse && tocWrap && tocList) {
+        const headings = Array.from(articleProse.querySelectorAll('h2, h3'));
+        if (headings.length > 0) {
+            const usedIds = new Set();
+            headings.forEach((h, idx) => {
+                let id = h.getAttribute('id');
+                if (!id) {
+                    const base = (h.textContent || 'section')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-+|-+$/g, '') || ('section-' + (idx + 1));
+                    id = base;
+                    let n = 2;
+                    while (usedIds.has(id) || document.getElementById(id)) {
+                        id = base + '-' + n++;
+                    }
+                    h.setAttribute('id', id);
+                }
+                usedIds.add(id);
+
+                const li = document.createElement('li');
+                if (h.tagName.toLowerCase() === 'h3') li.className = 'is-sub';
+                const a = document.createElement('a');
+                a.href = '#' + id;
+                a.textContent = (h.textContent || '').trim();
+                li.appendChild(a);
+                tocList.appendChild(li);
+            });
+            tocWrap.hidden = false;
+        }
     }
 });

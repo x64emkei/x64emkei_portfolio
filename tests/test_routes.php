@@ -90,7 +90,7 @@ $prop->setAccessible(true);
 $registered = $prop->getValue($router);
 
 $protectedPrefixes = ['/admin', '/technojournal/manage'];
-$publicAdminRoutes = ['/admin/login', '/admin/setup', '/admin/logout'];
+$publicAdminRoutes = ['/admin/login', '/admin/logout'];
 
 foreach ($registered as $r) {
     $path = $r['path'];
@@ -151,11 +151,11 @@ foreach ($legacyRedirectPaths as $lp) {
     }
 }
 
-// Confirm no public registration route exists
-$badPaths = ['/register', '/signup', '/admin/register', '/users/register'];
+// Confirm no public registration or admin setup route exists
+$badPaths = ['/register', '/signup', '/admin/register', '/users/register', '/admin/setup'];
 foreach ($registered as $r) {
     if (in_array(strtolower($r['path']), $badPaths, true)) {
-        echo "  [FAIL] Forbidden public registration route found: {$r['path']}\n";
+        echo "  [FAIL] Forbidden public/setup route found: {$r['method']} {$r['path']}\n";
         $failCount++;
     }
 }
